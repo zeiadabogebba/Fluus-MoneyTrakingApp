@@ -1,0 +1,203 @@
+import { $ } from "../dom.js";
+import { state, monthData, ensureMonth, remainingOf } from "../state.js";
+import { viewYM } from "../viewState.js";
+import { currentPeriodYM, ymKey, ymParts, monthShort } from "../utils/dates.js";
+import { round2, esc, fmt, uid } from "../utils/format.js";
+import { icon } from "../icons.js";
+import { persist } from "../persist.js";
+import { toast } from "../ui/toast.js";
+import { openSheet, closeSheets } from "../ui/sheets.js";
+import { pads, padValue, renderPad, registerPad, fmtBuffer } from "../ui/keypad.js";
+import { renderAll } from "../render/shell.js";
+
+let editingTxId = null;
+let selectedCat = null;
+let lastUsedCat = null;
+let lastDeleted = null;
+let deleteArmTimer = null;
+
+export function selectCategory(cat) {
+  selectedCat = { name: cat.name, icon: cat.icon, color: cat.color };
+}
+
+export function pickCategory(name, iconId, color) {
+  selectedCat = { name, icon: iconId, color };
+  renderAddCats();
+  updateSaveState();
+}
+
+export function openAddSheet(opts = {}) {
+  const { catName = null, tx = null, preserve = false } = opts;
+
+  if (tx) {
+    editingTxId = tx.id;
+    pads.add = String(tx.amt % 1 === 0 ? tx.amt : tx.amt.toFixed(2));
+    selectedCat = { name: tx.name, icon: tx.icon, color: tx.color };
+    $("#add-note").value = tx.note || "";
+    const d = new Date(tx.ts);
+    $("#edit-date").value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    $("#edit-extras").hidden = false;
+    $("#add-title").textContent = "Edit spending";
+    $("#btn-save").textContent = "Save changes";
+  } else if (!preserve) {
+    editingTxId = null;
+    pads.add = "";
+    $("#add-note").value = "";
+    $("#edit-extras").hidden = true;
+    $("#add-title").textContent = "Add spending";
+    $("#btn-save").textContent = "Add spending";
+    if (catName) {
+      const c = state.categories.find((c) => c.name === catName);
+      selectedCat = c ? { name: c.name, icon: c.icon, color: c.color } : null;
+    } else if (lastUsedCat && state.categories.some((c) => c.name === lastUsedCat.name)) {
+      selectedCat = lastUsedCat;
+    } else {
+      selectedCat = null;
+    }
+  }
+
+  renderAddCats();
+  renderPad("add");
+  resetDeleteBtn();
+  openSheet("#sheet-add");
+}
+
+function renderAddCats() {
+  const row = $("#add-cats");
+  let html = "";
+  const inList = selectedCat && state.categories.some((c) => c.name === selectedCat.name);
+  if (selectedCat && !inList) {
+    html += catChipHTML(selectedCat, true);
+  }
+  for (const c of state.categories) {
+    html += catChipHTML(c, selectedCat && selectedCat.name === c.name);
+  }
+  html += `<button class="cchip cchip-new" data-act="new-cat"><span class="cc-ic">${icon("plus")}</span> new</button>`;
+  row.innerHTML = html;
+}
+
+const catChipHTML = (c, active) =>
+  `<button class="cchip${active ? " active" : ""}" style="--c:${c.color}" data-pick-cat="${esc(c.name)}" data-icon="${esc(c.icon)}" data-color="${c.color}">
+     <span class="cc-ic">${icon(c.icon)}</span><span>${esc(c.name)}</span>
+   </button>`;
+
+function updateAfterLine() {
+  const el = $("#amount-after");
+  const rem = remainingOf(viewYM);
+  if (rem === null || viewYM !== currentPeriodYM()) { el.innerHTML = "&nbsp;"; el.classList.remove("neg"); return; }
+  let base = rem;
+  if (editingTxId) {
+    const old = monthData(viewYM).tx.find((t) => t.id === editingTxId);
+    if (old) base = round2(base + old.amt);
+  }
+  const after = round2(base - padValue("add"));
+  el.textContent = `Left after: ${fmt(after)} ${state.currency}`;
+  el.classList.toggle("neg", after < 0);
+}
+
+function updateSaveState() {
+  $("#btn-save").disabled = !(padValue("add") > 0 && selectedCat);
+}
+
+registerPad("add", () => {
+  $("#amount-val").textContent = fmtBuffer(pads.add);
+  updateAfterLine();
+  updateSaveState();
+});
+
+function saveTx() {
+  const amt = padValue("add");
+  if (!(amt > 0) || !selectedCat) return;
+  const note = $("#add-note").value.trim();
+
+  if (editingTxId) {
+    const m = ensureMonth(viewYM);
+    const idx = m.tx.findIndex((t) => t.id === editingTxId);
+    if (idx === -1) return;
+    const tx = m.tx[idx];
+    tx.amt = amt;
+    tx.name = selectedCat.name;
+    tx.icon = selectedCat.icon;
+    tx.color = selectedCat.color;
+    tx.note = note;
+    const dateVal = $("#edit-date").value;
+    if (dateVal) {
+      const [y, mo, d] = dateVal.split("-").map(Number);
+      const old = new Date(tx.ts);
+      const nd = new Date(y, mo - 1, d, old.getHours(), old.getMinutes());
+      tx.ts = nd.getTime();
+      const newYM = ymKey(nd);
+      if (newYM !== viewYM) {
+        m.tx.splice(idx, 1);
+        ensureMonth(newYM).tx.push(tx);
+        toast(`Moved to ${monthShort(newYM)}`);
+      }
+    }
+  } else {
+    let ts;
+    if (viewYM === currentPeriodYM()) {
+      ts = Date.now();
+    } else {
+      const pd = state.payDay || 1;
+      const [y, mo] = ymParts(viewYM);
+      ts = new Date(y, mo - 1, pd, 12, 0).getTime();
+    }
+    ensureMonth(viewYM).tx.push({
+      id: uid(), amt,
+      name: selectedCat.name, icon: selectedCat.icon, color: selectedCat.color,
+      note, ts,
+    });
+    lastUsedCat = { ...selectedCat };
+    if (navigator.vibrate) navigator.vibrate(10);
+    const rem = remainingOf(viewYM);
+    toast(
+      rem === null
+        ? `${selectedCat.name} — ${fmt(amt)} ${state.currency} added`
+        : `${fmt(amt)} ${state.currency} added · ${fmt(rem)} ${state.currency} left`
+    );
+  }
+
+  persist();
+  closeSheets();
+  renderAll();
+}
+
+function resetDeleteBtn() {
+  const b = $("#btn-delete");
+  b.classList.remove("armed");
+  b.textContent = "Delete";
+  clearTimeout(deleteArmTimer);
+}
+
+function onDeleteTx() {
+  const b = $("#btn-delete");
+  if (!b.classList.contains("armed")) {
+    b.classList.add("armed");
+    b.textContent = "Sure? Tap again";
+    deleteArmTimer = setTimeout(resetDeleteBtn, 2600);
+    return;
+  }
+  const m = ensureMonth(viewYM);
+  const idx = m.tx.findIndex((t) => t.id === editingTxId);
+  if (idx !== -1) {
+    lastDeleted = { tx: m.tx[idx], ym: viewYM };
+    m.tx.splice(idx, 1);
+    persist();
+    toast("Spending deleted", {
+      action: "UNDO",
+      onAction() {
+        ensureMonth(lastDeleted.ym).tx.push(lastDeleted.tx);
+        lastDeleted = null;
+        persist();
+        renderAll();
+      },
+    });
+  }
+  resetDeleteBtn();
+  closeSheets();
+  renderAll();
+}
+
+$("#fab").addEventListener("click", () => openAddSheet({}));
+$("#btn-save").addEventListener("click", saveTx);
+$("#btn-delete").addEventListener("click", onDeleteTx);
