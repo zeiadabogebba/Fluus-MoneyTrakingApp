@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Fluus · فلوس</title>
   <meta name="description" content="Fluus — your personal monthly spending tracker. Start the month, log your masareef, see what's left." />
-  <meta name="theme-color" content="#06080d" />
+  <meta name="theme-color" content="#0f1419" />
   <script>
     document.documentElement.dataset.theme =
       localStorage.getItem("fluus-theme") ||
@@ -22,7 +22,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="css/styles.css" />
 </head>
@@ -67,102 +67,125 @@
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-arrow-r" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+    <symbol id="i-scroll" viewBox="0 0 24 24"><path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+    <symbol id="i-pie" viewBox="0 0 24 24"><path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z"/><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></symbol>
+    <symbol id="i-backspace" viewBox="0 0 24 24"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></symbol>
   </svg>
 
-  <div class="aurora" aria-hidden="true">
-    <span class="au-spin"></span>
-    <i class="au au-1"></i><i class="au au-2"></i><i class="au au-3"></i>
-  </div>
+  <header class="top">
+    <div class="brand">
+      <p class="greet" id="greeting">Sabah el kheir ☀️</p>
+      <h1>Fluus <span class="ar">فلوس</span> <span class="crumb" id="crumb">// Overview</span></h1>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="btn-theme" aria-label="Toggle light / dark mode">
+        <svg class="ic-sun" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><line x1="12" y1="2" x2="12" y2="4.6"/><line x1="12" y1="19.4" x2="12" y2="22"/><line x1="2" y1="12" x2="4.6" y2="12"/><line x1="19.4" y1="12" x2="22" y2="12"/><line x1="4.9" y1="4.9" x2="6.7" y2="6.7"/><line x1="17.3" y1="17.3" x2="19.1" y2="19.1"/><line x1="4.9" y1="19.1" x2="6.7" y2="17.3"/><line x1="17.3" y1="6.7" x2="19.1" y2="4.9"/></svg>
+        <svg class="ic-moon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+      <button class="avatar-btn" id="btn-settings" aria-label="Settings and sync">
+        <svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>
+      </button>
+    </div>
+  </header>
 
   <div class="app">
-
-    <header class="top">
-      <div class="brand">
-        <h1>Fluus <span class="ar">فلوس</span></h1>
-        <p class="greet" id="greeting">Sabah el kheir ☀️</p>
+    <nav class="ribbon" aria-label="Period navigation">
+      <div class="rb-nav">
+        <button class="rb-btn" id="m-prev" aria-label="Previous period"><svg class="ic" aria-hidden="true"><use href="#i-chev-l"/></svg></button>
+        <span class="rb-label" id="month-name">June 2026</span>
+        <button class="rb-btn" id="m-next" aria-label="Next period"><svg class="ic" aria-hidden="true"><use href="#i-chev-r"/></svg></button>
       </div>
-      <div class="top-actions">
-        <button class="icon-btn" id="btn-theme" aria-label="Toggle light / dark mode">
-          <svg class="ic-sun" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><line x1="12" y1="2" x2="12" y2="4.6"/><line x1="12" y1="19.4" x2="12" y2="22"/><line x1="2" y1="12" x2="4.6" y2="12"/><line x1="19.4" y1="12" x2="22" y2="12"/><line x1="4.9" y1="4.9" x2="6.7" y2="6.7"/><line x1="17.3" y1="17.3" x2="19.1" y2="19.1"/><line x1="4.9" y1="19.1" x2="6.7" y2="17.3"/><line x1="17.3" y1="6.7" x2="19.1" y2="4.9"/></svg>
-          <svg class="ic-moon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-        </button>
-        <button class="icon-btn" id="btn-settings" aria-label="Settings">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        </button>
-      </div>
-    </header>
-
-    <nav class="month-nav" aria-label="Month navigation">
-      <button class="icon-btn" id="m-prev" aria-label="Previous month">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-      </button>
-      <div class="m-label">
-        <span id="month-name">June 2026</span>
-        <span id="month-sub" class="m-sub">this month</span>
-      </div>
-      <button class="icon-btn" id="m-next" aria-label="Next month">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-      </button>
+      <span class="rb-pill" id="month-sub">this period</span>
     </nav>
 
-    <main>
-      <div class="col col-left">
+    <main class="views">
+      <section class="view" data-view="overview" id="view-overview" aria-label="Overview">
         <section class="card hero" id="hero" aria-live="polite"></section>
+        <div class="tiles" id="tiles"></div>
 
-        <section class="quick">
-          <div class="sec-head"><h2>Quick add</h2><button class="manage-btn" id="btn-manage-cats" hidden>manage</button></div>
+        <section class="vault">
+          <div class="sec-head">
+            <h2>Quick Vault <span class="ar-sub">محفظة سريعة</span></h2>
+            <button class="manage-btn" id="btn-manage-cats" hidden>manage</button>
+          </div>
           <div class="chips" id="chips"></div>
         </section>
-      </div>
 
-      <div class="col col-right">
-        <section class="insights" id="insights"></section>
+        <section id="latest"></section>
+        <section id="horizon"></section>
+      </section>
 
-        <section class="history">
-          <div class="sec-head"><h2>History</h2><span class="sec-hint" id="tx-count"></span></div>
-          <div class="filters" id="filters"></div>
-          <div id="tx-list"></div>
-        </section>
-      </div>
+      <section class="view" data-view="history" id="view-history" aria-label="History">
+        <div id="ledger-head"></div>
+        <div id="allocation"></div>
+        <div class="filters" id="filters"></div>
+        <div id="tx-list"></div>
+      </section>
+
+      <section class="view" data-view="analytics" id="view-analytics" aria-label="Analytics">
+        <div id="insights"></div>
+        <footer class="foot">made with 💚 for your masareef · data stays on your device</footer>
+      </section>
     </main>
-
-    <footer class="foot">made with 💚 for your masareef · data stays on your device</footer>
   </div>
 
-  <button class="fab" id="fab" aria-label="Add spending">
-    <span>Add</span>
-    <span class="fab-ic" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-    </span>
-  </button>
+  <nav class="dock" aria-label="Sections">
+    <div class="dock-in">
+      <button class="dock-tab" data-tab="overview" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg><span>Overview</span></button>
+      <button class="dock-tab" data-tab="history"><svg class="ic" aria-hidden="true"><use href="#i-scroll"/></svg><span>History</span></button>
+      <button class="dock-add" id="fab" aria-label="Add spending"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button>
+      <button class="dock-tab" data-tab="analytics"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><span>Analytics</span></button>
+      <button class="dock-tab" data-act="edit-balance"><svg class="ic" aria-hidden="true"><use href="#i-pie"/></svg><span>Budget</span></button>
+    </div>
+  </nav>
 
   <div class="backdrop" id="backdrop" hidden></div>
 
-  <section class="sheet" id="sheet-add" role="dialog" aria-modal="true" aria-label="Add spending">
+  <section class="sheet" id="sheet-add" role="dialog" aria-modal="true" aria-labelledby="add-title">
     <div class="sheet-handle"></div>
     <div class="sheet-head">
-      <h3 id="add-title">Add spending</h3>
-      <button class="icon-btn" data-act="close-sheet" aria-label="Close">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
+      <div>
+        <span class="kicker"><span class="live-dot"></span>Entry // log expense • مصاريف</span>
+        <h3 id="add-title">Add spending</h3>
+      </div>
+      <button class="icon-btn" data-act="close-sheet" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
 
-    <div class="amount-zone">
-      <div class="after-line" id="amount-after">&nbsp;</div>
-      <div class="amount"><span id="amount-val">0</span><span class="cur" data-cur>LE</span></div>
+    <div class="forecast" id="forecast" hidden>
+      <span class="fc-ic"><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg></span>
+      <span class="fc-text"><span class="label">Remaining forecast</span><span class="fc-sub">after this spending</span></span>
+      <span class="fc-val" id="amount-after"></span>
     </div>
 
-    <div class="quick-amts">
-      <button class="qa" data-qamt="10">+10</button>
-      <button class="qa" data-qamt="25">+25</button>
-      <button class="qa" data-qamt="50">+50</button>
-      <button class="qa" data-qamt="100">+100</button>
-      <button class="qa qa-clear" data-act="pad-clear" data-pad-target="add">C</button>
+    <div class="amount-panel">
+      <span class="ap-tag"><svg class="ic" aria-hidden="true"><use href="#i-arrow-down"/></svg>Debit record</span>
+      <div class="amount"><span class="cur" data-cur>LE</span><span id="amount-val">0</span><span class="caret" aria-hidden="true"></span></div>
+      <div class="quick-amts">
+        <button class="qa" data-qamt="10">+10</button>
+        <button class="qa" data-qamt="25">+25</button>
+        <button class="qa" data-qamt="50">+50</button>
+        <button class="qa" data-qamt="100">+100</button>
+        <button class="qa qa-clear" data-act="pad-clear" data-pad-target="add" aria-label="Clear amount">C</button>
+      </div>
     </div>
 
+    <div class="field-head"><span class="label">Category / الفئة</span><span class="fh-val" id="add-cat-label">pick one</span></div>
     <div class="cat-row" id="add-cats"></div>
 
-    <input type="text" class="field" id="add-note" placeholder="Note (optional) — e.g. 2 lattes ma3 el shabab" maxlength="48" autocomplete="off" />
+    <label class="note-well">
+      <span class="nw-ic"><svg class="ic" aria-hidden="true"><use href="#i-pen"/></svg></span>
+      <input type="text" id="add-note" placeholder="Note — e.g. 2 lattes ma3 el shabab" maxlength="48" autocomplete="off" />
+    </label>
 
     <div class="edit-extras" id="edit-extras" hidden>
       <input type="date" class="field" id="edit-date" aria-label="Spending date" />
@@ -173,34 +196,30 @@
       <button class="key" data-key="1">1</button><button class="key" data-key="2">2</button><button class="key" data-key="3">3</button>
       <button class="key" data-key="4">4</button><button class="key" data-key="5">5</button><button class="key" data-key="6">6</button>
       <button class="key" data-key="7">7</button><button class="key" data-key="8">8</button><button class="key" data-key="9">9</button>
-      <button class="key key-dim" data-key=".">.</button><button class="key" data-key="0">0</button>
-      <button class="key key-dim" data-key="back" aria-label="Backspace"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg></button>
+      <button class="key key-dim" data-key=".">•</button><button class="key" data-key="0">0</button>
+      <button class="key key-back" data-key="back" aria-label="Backspace"><svg class="ic" aria-hidden="true"><use href="#i-backspace"/></svg></button>
     </div>
 
-    <button class="save-btn" id="btn-save" disabled>Add spending</button>
+    <button class="save-btn" id="btn-save" disabled>
+      <span class="sb-l"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span id="btn-save-label">Confirm spending</span></span>
+      <span class="sb-amt" id="btn-save-amt"></span>
+    </button>
   </section>
 
-  <section class="sheet" id="sheet-balance" role="dialog" aria-modal="true" aria-label="Starting balance">
+  <section class="sheet" id="sheet-balance" role="dialog" aria-modal="true" aria-labelledby="bal-title">
     <div class="sheet-handle"></div>
     <div class="sheet-head">
-      <h3>Starting balance</h3>
-      <button class="icon-btn" data-act="close-sheet" aria-label="Close">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
+      <div>
+        <span class="kicker">Budget // period setup</span>
+        <h3 id="bal-title">Starting balance</h3>
+      </div>
+      <button class="icon-btn" data-act="close-sheet" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
-    <p class="sheet-sub" id="balance-sub">The money you're starting this month with. You can change it anytime.</p>
+    <p class="sheet-sub" id="balance-sub">The money you're starting this period with. You can change it anytime.</p>
 
-    <div class="amount-zone">
-      <div class="after-line">&nbsp;</div>
-      <div class="amount"><span id="bal-val">0</span><span class="cur" data-cur>LE</span></div>
-    </div>
-
-    <div class="keypad" data-pad="bal">
-      <button class="key" data-key="1">1</button><button class="key" data-key="2">2</button><button class="key" data-key="3">3</button>
-      <button class="key" data-key="4">4</button><button class="key" data-key="5">5</button><button class="key" data-key="6">6</button>
-      <button class="key" data-key="7">7</button><button class="key" data-key="8">8</button><button class="key" data-key="9">9</button>
-      <button class="key key-dim" data-key=".">.</button><button class="key" data-key="0">0</button>
-      <button class="key key-dim" data-key="back" aria-label="Backspace"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg></button>
+    <div class="amount-panel">
+      <span class="ap-tag ap-good"><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg>Ceiling cap</span>
+      <div class="amount"><span class="cur" data-cur>LE</span><span id="bal-val">0</span><span class="caret" aria-hidden="true"></span></div>
     </div>
 
     <div class="pay-day-row">
@@ -208,16 +227,25 @@
       <div class="pdr-days" id="pay-day-sel"></div>
     </div>
 
-    <button class="save-btn" id="btn-save-bal">Save balance</button>
+    <div class="keypad" data-pad="bal">
+      <button class="key" data-key="1">1</button><button class="key" data-key="2">2</button><button class="key" data-key="3">3</button>
+      <button class="key" data-key="4">4</button><button class="key" data-key="5">5</button><button class="key" data-key="6">6</button>
+      <button class="key" data-key="7">7</button><button class="key" data-key="8">8</button><button class="key" data-key="9">9</button>
+      <button class="key key-dim" data-key=".">•</button><button class="key" data-key="0">0</button>
+      <button class="key key-back" data-key="back" aria-label="Backspace"><svg class="ic" aria-hidden="true"><use href="#i-backspace"/></svg></button>
+    </div>
+
+    <button class="save-btn" id="btn-save-bal"><span class="sb-l"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Save balance</span></button>
   </section>
 
-  <section class="sheet" id="sheet-cat" role="dialog" aria-modal="true" aria-label="New category">
+  <section class="sheet" id="sheet-cat" role="dialog" aria-modal="true" aria-labelledby="cat-title">
     <div class="sheet-handle"></div>
     <div class="sheet-head">
-      <h3>New category</h3>
-      <button class="icon-btn" data-act="close-sheet" aria-label="Close">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
+      <div>
+        <span class="kicker">Vault // new slot</span>
+        <h3 id="cat-title">New category</h3>
+      </div>
+      <button class="icon-btn" data-act="close-sheet" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
 
     <div class="cat-preview" id="cat-preview"><span class="cp-emoji"></span><span class="cp-name">new category</span></div>
@@ -226,30 +254,25 @@
 
     <div class="emoji-grid" id="emoji-grid"></div>
 
-    <button class="save-btn" id="btn-save-cat" disabled>Create category</button>
+    <button class="save-btn" id="btn-save-cat" disabled><span class="sb-l"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Create category</span></button>
   </section>
 
-  <section class="sheet" id="sheet-settings" role="dialog" aria-modal="true" aria-label="Settings">
+  <section class="sheet" id="sheet-settings" role="dialog" aria-modal="true" aria-labelledby="set-title">
     <div class="sheet-handle"></div>
     <div class="sheet-head">
-      <h3>Settings</h3>
-      <button class="icon-btn" data-act="close-sheet" aria-label="Close">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
+      <div>
+        <span class="kicker">System // preferences</span>
+        <h3 id="set-title">Settings</h3>
+      </div>
+      <button class="icon-btn" data-act="close-sheet" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
 
     <label class="set-label" for="set-currency">Currency symbol</label>
     <input type="text" class="field" id="set-currency" maxlength="5" autocomplete="off" />
 
     <div class="set-row">
-      <button class="ghost-btn" id="btn-export">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        Export backup
-      </button>
-      <button class="ghost-btn" id="btn-import">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        Import
-      </button>
+      <button class="ghost-btn" id="btn-export"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Export backup</button>
+      <button class="ghost-btn" id="btn-import"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>Import</button>
       <input type="file" id="file-import" accept="application/json" hidden />
     </div>
 
@@ -277,10 +300,10 @@
 
     <button class="danger-btn wide" id="btn-wipe-month">Clear this month's data</button>
 
-    <p class="about">Fluus v1 · your data lives only on this device — export a backup once in a while</p>
+    <p class="about">Fluus v2 · your data lives on this device — export a backup once in a while</p>
   </section>
 
-  <div class="toast" id="toast" hidden>
+  <div class="toast" id="toast" hidden role="status">
     <span id="toast-msg"></span>
     <button id="toast-action" hidden></button>
   </div>

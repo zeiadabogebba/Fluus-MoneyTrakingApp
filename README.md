@@ -12,7 +12,7 @@ where it went.
 
 Fluus answers the question every spending app buries under menus: *how much can I
 still spend today?* You set a starting balance for the period, tap a category to log
-a spend, and the home screen keeps a running ring of what's left, a pace indicator
+a spend, and the home screen keeps a running gauge of what's left, a pace indicator
 against how far through the period you are, and a "safe to spend today" number that
 divides your remainder by the days left.
 
@@ -26,9 +26,10 @@ calendar.
 
 - **Starting balance + payday** — define what "this period" means for you, not the calendar
 - **Custom categories** — name, icon, and color, created inline while logging a spend
-- **Live insights** — daily bar chart, category donut, pace-vs-budget pills, projected end-of-period balance
+- **Three views** — Overview (budget gauge, Quick Vault, latest log), History (allocation + day-grouped ledger), Analytics (pace insight, daily histogram, ranked categories); side by side on desktop
+- **Live insights** — daily histogram with average line and spike callout, ranked category breakdown, run-rate pace, projected end-of-period balance
 - **Full history** — grouped by day, filterable by category, editable and undoable
-- **Two themes** — an animated dark "Aurora Vault" and a warm-paper light mode, both driven by the same token set
+- **Two themes** — an OLED-dark "ledger" theme and a warm editorial light mode, both driven by the same token set (designed in Google Stitch)
 - **Works offline** — installable PWA, precached shell, everything works with no network
 - **Optional cloud sync** — email-code sign-in, one document per user, last-write-wins
 - **Local-first, always** — the network is never on the critical path; every action is instant against `localStorage`
@@ -55,18 +56,21 @@ js/
 ├── icons.js / dom.js        the inline SVG sprite helper and a $() query shorthand
 ├── utils/
 │   ├── format.js            number formatting, rounding, HTML escaping, id generation
-│   └── dates.js             pay-period math: which YYYY-MM bucket, period start, day counts
+│   ├── dates.js             pay-period math: which YYYY-MM bucket, period start, day counts
+│   └── period.js            per-period stats (pace, safe-to-spend, per-day and per-category totals)
 ├── ui/
 │   ├── sheets.js            open/close for the bottom-sheet modals + backdrop/escape handling
 │   ├── keypad.js            shared numeric-pad buffer logic (used by two different sheets)
 │   ├── toast.js             the undo-capable toast notification
-│   └── theme.js             light/dark switching, persisted per device
+│   ├── theme.js             light/dark switching, persisted per device
+│   └── tabs.js              Overview / History / Analytics tabs (scroll-to on desktop)
 ├── render/
 │   ├── shell.js             renderAll() — composes every section below, plus month nav & greeting
-│   ├── hero.js               the progress ring, pace pills, count-up animation
-│   ├── chips.js              the quick-add category grid + manage/remove mode
-│   ├── insights.js           stats grid, daily bar chart, category donut
-│   └── history.js            the filterable, day-grouped transaction list
+│   ├── hero.js               budget card, segmented gauge, pace strips + summary tiles
+│   ├── chips.js              the Quick Vault category grid + manage/remove mode
+│   ├── overview.js           latest log + horizon pace card
+│   ├── insights.js           pace insight, metrics, daily histogram, ranked categories
+│   └── history.js            ledger header, allocation card, filters, day-grouped list
 └── features/
     ├── addSheet.js           add/edit a spending: keypad, category picker, delete-with-undo
     ├── balanceSheet.js       set starting balance + payday
@@ -124,9 +128,10 @@ calendar-month arithmetic. For payday = 1 the behavior is identical to standard
 calendar months.
 
 ### Design system
-All colors flow through CSS custom properties defined twice: a dark theme ("Aurora
-Vault" — animated emerald/violet/cyan orbs over ink-translucent cards) and a
-warm-paper light theme. The toggle persists per device, defaults to system
+All colors flow through CSS custom properties defined twice: an OLED-dark theme
+(terracotta spend, mint "safe", amber highlights, Space Grotesk + Space Mono) and a
+warm editorial light theme. Both come from the Google Stitch project "Fluus Expense
+Tracker Redesign". The toggle persists per device, defaults to system
 preference, and is applied by an inline `<head>` script before first paint (no
 flash). Motion is transform/opacity-only with custom cubic-béziers; `backdrop-filter`
 is restricted to fixed overlays (mobile GPU cost); `prefers-reduced-motion` collapses
