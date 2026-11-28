@@ -1,18 +1,13 @@
 import { $ } from "../dom.js";
-import { state, spentOf } from "../state.js";
+import { state } from "../state.js";
 import { viewYM } from "../viewState.js";
-import { ymParts, monthShort, monthLabel, dayKeyOf, shiftYM } from "../utils/dates.js";
+import { ymParts, monthShort, monthLabel, dayKeyOf } from "../utils/dates.js";
 import { round2, esc, fmt } from "../utils/format.js";
 import { periodStats, perDayTotals, categoryTotals, kfmt, dayDate } from "../utils/period.js";
 import { icon } from "../icons.js";
 
 const MAXSEG = 6;
 const REST_COLOR = "var(--highest)";
-
-export let chartMode = "daily";
-export function setChartMode(mode) {
-  if (["daily", "weekly", "monthly"].includes(mode)) chartMode = mode;
-}
 
 function periodRangeLabel() {
   const pd = state.payDay || 1;
@@ -76,67 +71,35 @@ function paceCard(st, cats) {
 
 function chartPanel(st) {
   const cur = esc(state.currency);
-  let bars = "", axis = "", title, pill = "";
+  let bars = "", axis = "", pill = "";
+  const title = "El Saraf el Yomy";
 
-  if (chartMode === "daily") {
-    title = "El Saraf el Yomy";
-    const perDay = perDayTotals(viewYM, st);
-    const max = Math.max(...perDay, 1);
-    const todayIdx = st.isCurrent ? st.dayOfPeriod - 1 : -1;
-    const spikes = perDay
-      .map((v, i) => ({ v, i }))
-      .filter((d) => d.v > st.avg * 2 && d.i !== todayIdx)
-      .sort((a, b) => b.v - a.v)
-      .slice(0, 2)
-      .map((d) => d.i);
-    for (let i = 0; i < st.totalDays; i++) {
-      const v = perDay[i];
-      const h = v === 0 ? 2 : Math.max(5, (v / max) * 100);
-      const cls = i === todayIdx ? "b-today" : st.isCurrent && i > todayIdx ? "b-future" : spikes.includes(i) ? "b-spike" : v === 0 ? "b-zero" : "";
-      const d = dayDate(st.pStart, i);
-      bars += `<button class="bar-col" data-bar-day="${i}" aria-label="${d.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}: ${fmt(v)} ${cur}">
-        ${spikes.includes(i) && !(spikes.some((j) => Math.abs(j - i) <= 2 && perDay[j] > v)) ? `<span class="bar-tag">${kfmt(v)}</span>` : ""}
-        <span class="bar ${cls}" style="height:${h}%; animation-delay:${Math.min(i * 12, 320)}ms"></span>
-        ${i === todayIdx ? `<span class="bar-today-dot"></span>` : ""}
-      </button>`;
-    }
-    const ax = (i) => dayDate(st.pStart, i).toLocaleDateString("en-GB", { month: "short", day: "numeric" });
-    const sp = [...spikes].sort((a, b) => a - b);
-    const spikeTxt = sp.length ? `<span class="ax-spike">Yom ${sp.map((i) => dayDate(st.pStart, i).getDate()).join("-")} ertefa3</span>` : "";
-    const mid = Math.floor(st.totalDays / 2);
-    axis = `<span>${ax(0)}</span>${spikeTxt}<span>${ax(mid)}</span>${st.isCurrent ? `<span class="ax-today">Enharda (${dayDate(st.pStart, todayIdx).getDate()})</span>` : `<span>${ax(st.totalDays - 1)}</span>`}`;
-    if (st.isCurrent) pill = `<span class="today-pill"><span class="dot"></span>Yom ${st.dayOfPeriod} (Enharda)</span>`;
-  } else if (chartMode === "weekly") {
-    title = "El Saraf el Osbou3y";
-    const perDay = perDayTotals(viewYM, st);
-    const weeks = [];
-    for (let i = 0; i < st.totalDays; i += 7) weeks.push(perDay.slice(i, i + 7).reduce((s, v) => s + v, 0));
-    const max = Math.max(...weeks, 1);
-    const curW = st.isCurrent ? Math.floor((st.dayOfPeriod - 1) / 7) : -1;
-    weeks.forEach((v, w) => {
-      const h = v === 0 ? 2 : Math.max(5, (v / max) * 100);
-      const cls = w === curW ? "b-today" : st.isCurrent && w > curW ? "b-future" : v === 0 ? "b-zero" : "";
-      bars += `<div class="bar-col" title="Osbou3 ${w + 1}: ${fmt(v)} ${esc(state.currency)}">
-        ${v > 0 ? `<span class="bar-tag bar-tag-quiet">${kfmt(v)}</span>` : ""}
-        <span class="bar ${cls}" style="height:${h}%; animation-delay:${w * 60}ms"></span></div>`;
-    });
-    axis = weeks.map((_, w) => `<span${w === curW ? ' class="ax-today"' : ""}>O${w + 1}</span>`).join("");
-    if (curW >= 0) pill = `<span class="today-pill"><span class="dot"></span>Osbou3 ${curW + 1} (Dlwa2ty)</span>`;
-  } else {
-    title = "El Saraf kol Shahr";
-    const yms = Array.from({ length: 6 }, (_, k) => shiftYM(viewYM, k - 5));
-    const vals = yms.map((ym) => spentOf(ym));
-    const max = Math.max(...vals, 1);
-    vals.forEach((v, k) => {
-      const h = v === 0 ? 2 : Math.max(5, (v / max) * 100);
-      const cls = k === 5 ? "b-today" : v === 0 ? "b-zero" : "";
-      bars += `<div class="bar-col" title="${esc(monthShort(yms[k]))}: ${fmt(v)} ${esc(state.currency)}">
-        ${v > 0 ? `<span class="bar-tag bar-tag-quiet">${kfmt(v)}</span>` : ""}
-        <span class="bar ${cls}" style="height:${h}%; animation-delay:${k * 60}ms"></span></div>`;
-    });
-    axis = yms.map((ym, k) => `<span${k === 5 ? ' class="ax-today"' : ""}>${esc(monthShort(ym).slice(0, 3))}</span>`).join("");
-    pill = `<span class="today-pill"><span class="dot"></span>A5er 6 shohour</span>`;
+  const perDay = perDayTotals(viewYM, st);
+  const max = Math.max(...perDay, 1);
+  const todayIdx = st.isCurrent ? st.dayOfPeriod - 1 : -1;
+  const spikes = perDay
+    .map((v, i) => ({ v, i }))
+    .filter((d) => d.v > st.avg * 2 && d.i !== todayIdx)
+    .sort((a, b) => b.v - a.v)
+    .slice(0, 2)
+    .map((d) => d.i);
+  for (let i = 0; i < st.totalDays; i++) {
+    const v = perDay[i];
+    const h = v === 0 ? 2 : Math.max(5, (v / max) * 100);
+    const cls = i === todayIdx ? "b-today" : st.isCurrent && i > todayIdx ? "b-future" : spikes.includes(i) ? "b-spike" : v === 0 ? "b-zero" : "";
+    const d = dayDate(st.pStart, i);
+    bars += `<button class="bar-col" data-bar-day="${i}" aria-label="${d.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}: ${fmt(v)} ${cur}">
+      ${spikes.includes(i) && !(spikes.some((j) => Math.abs(j - i) <= 2 && perDay[j] > v)) ? `<span class="bar-tag">${kfmt(v)}</span>` : ""}
+      <span class="bar ${cls}" style="height:${h}%; animation-delay:${Math.min(i * 12, 320)}ms"></span>
+      ${i === todayIdx ? `<span class="bar-today-dot"></span>` : ""}
+    </button>`;
   }
+  const ax = (i) => dayDate(st.pStart, i).toLocaleDateString("en-GB", { month: "short", day: "numeric" });
+  const sp = [...spikes].sort((a, b) => a - b);
+  const spikeTxt = sp.length ? `<span class="ax-spike">Yom ${sp.map((i) => dayDate(st.pStart, i).getDate()).join("-")} ertefa3</span>` : "";
+  const mid = Math.floor(st.totalDays / 2);
+  axis = `<span>${ax(0)}</span>${spikeTxt}<span>${ax(mid)}</span>${st.isCurrent ? `<span class="ax-today">Enharda (${dayDate(st.pStart, todayIdx).getDate()})</span>` : `<span>${ax(st.totalDays - 1)}</span>`}`;
+  if (st.isCurrent) pill = `<span class="today-pill"><span class="dot"></span>Yom ${st.dayOfPeriod} (Enharda)</span>`;
 
   return `
     <div class="card panel">
@@ -145,7 +108,7 @@ function chartPanel(st) {
         ${pill}
       </div>
       <div class="chart">
-        <div class="bars bars-${chartMode}">${bars}</div>
+        <div class="bars">${bars}</div>
         <div class="axis">${axis}</div>
       </div>
     </div>`;
@@ -159,9 +122,6 @@ export function renderInsights() {
 
   const header = `
     <div class="an-bar">
-      <div class="seg" role="tablist" aria-label="El modda">
-        ${["daily", "weekly", "monthly"].map((k) => `<button role="tab" aria-selected="${chartMode === k}" class="${chartMode === k ? "active" : ""}" data-chart-mode="${k}">${{ daily: "Yomy", weekly: "Osbou3y", monthly: "Shahry" }[k]}</button>`).join("")}
-      </div>
       <button class="export-btn" data-act="export">${icon("download")}Tasdeer</button>
     </div>`;
 
@@ -180,7 +140,7 @@ export function renderInsights() {
         <span class="e-icon">${icon("chart")}</span>
         <div class="e-title">Lessa mafeesh data</div>
         <div class="e-sub">${m.start !== null ? `Shahr gedid w el ma7faza malyana — ${esc(fmt(m.start))} ${cur} gahzeen. Yalla!` : "Saggel kam masrouf w el charts hatesha8al."}</div>
-      </div>` + (chartMode === "monthly" ? chartPanel(st) : "") + footer;
+      </div>` + footer;
     return;
   }
 
