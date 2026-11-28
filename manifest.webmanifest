@@ -1,7 +1,7 @@
 {
-  "name": "Fluus — Money Tracker",
+  "name": "Fluus — Segel el Masarif",
   "short_name": "Fluus",
-  "description": "Your personal monthly spending tracker. Start the month, log your masareef, see what's left.",
+  "description": "Segel masarifak el shahreya. Ebda2 el shahr, saggel masarifak, w shouf el fadel.",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",

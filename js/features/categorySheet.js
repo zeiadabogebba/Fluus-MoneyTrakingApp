@@ -39,7 +39,7 @@ function updateCatPreview() {
   const pv = $("#cat-preview");
   pv.style.setProperty("--c", color);
   pv.querySelector(".cp-emoji").innerHTML = icon(pickedIcon || "tag");
-  pv.querySelector(".cp-name").textContent = name || "new category";
+  pv.querySelector(".cp-name").textContent = name || "fe2a gedida";
   $("#btn-save-cat").disabled = !(name && pickedIcon);
 }
 
@@ -47,7 +47,7 @@ function saveCat() {
   const name = $("#cat-name").value.trim();
   if (!name || !pickedIcon) return;
   if (state.categories.some((c) => c.name.toLowerCase() === name.toLowerCase())) {
-    toast("That category already exists");
+    toast("El fe2a di mawgouda 5alas");
     return;
   }
   const cat = { id: uid(), name, icon: pickedIcon, color: PALETTE[state.categories.length % PALETTE.length] };
@@ -60,7 +60,7 @@ function saveCat() {
     closeSheets();
   }
   renderAll();
-  toast(`${cat.name} created!`);
+  toast(`Et3amalet ${cat.name}!`);
 }
 
 $("#cat-name").addEventListener("input", updateCatPreview);

@@ -25,21 +25,26 @@ export function renderMonthNav() {
   const pill = label.parentElement;
   if (viewYM === cp) {
     const { daysLeft } = periodStats(viewYM);
-    label.textContent = daysLeft === 1 ? "Last day" : `${daysLeft} Days Left`;
+    label.textContent = daysLeft === 1 ? "A5er Yom" : `Fadel ${daysLeft} ${daysLeft <= 10 ? "Ayam" : "Yom"}`;
     pill.className = "days-pill";
   } else if (viewYM > cp) {
-    label.textContent = "Upcoming";
+    label.textContent = "Gay";
     pill.className = "days-pill";
   } else {
-    label.textContent = "Closed";
+    label.textContent = "5eles";
     pill.className = "days-pill is-past";
   }
 }
 
 export function renderGreeting() {
   const h = new Date().getHours();
-  $("#greeting").textContent =
-    h < 5 ? "Sahran lessa? 🌙" : h < 12 ? "Sabah el kheir ☀️" : h < 18 ? "Masa el kheir 🌤️" : "Masa el noor 🌙";
+  const [text, ic] =
+    h < 5 ? ["Sahran lessa?", "bedtime"]
+    : h < 12 ? ["Saba7 el 5eir", "wb_sunny"]
+    : h < 18 ? ["Masa2 el 5eir", "partly_cloudy_day"]
+    : ["Masa2 el nour", "nights_stay"];
+  $("#greeting").textContent = text;
+  $("#greet-ic").textContent = ic;
 }
 
 export function syncCur() {

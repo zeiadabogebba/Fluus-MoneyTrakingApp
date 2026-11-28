@@ -1,7 +1,7 @@
 import { $ } from "./dom.js";
 import { state, monthData, ensureMonth } from "./state.js";
 import { viewYM, setViewYM } from "./viewState.js";
-import { shiftYM, periodStartOf } from "./utils/dates.js";
+import { shiftYM, periodStartOf, weekdayLabel } from "./utils/dates.js";
 import { round2, fmt } from "./utils/format.js";
 import { dayIndex, dayDate } from "./utils/period.js";
 import { persist } from "./persist.js";
@@ -109,8 +109,8 @@ document.addEventListener("click", (e) => {
     const total = monthData(viewYM).tx
       .filter((x) => dayIndex(x.ts, pStart) === i)
       .reduce((s, x) => s + x.amt, 0);
-    const label = date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
-    toast(`${label} — ${total ? fmt(total) + " " + state.currency : "nothing spent"}`);
+    const label = weekdayLabel(date.getTime());
+    toast(`${label} — ${total ? fmt(total) + " " + state.currency : "mafeesh saraf"}`);
     return;
   }
 

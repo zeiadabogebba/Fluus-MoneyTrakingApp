@@ -18,7 +18,7 @@ renderAll();
 function firstRunNudge() {
   const m = monthData(viewYM);
   if (m.start === null && m.tx.length === 0 && Object.keys(state.months).length === 0) {
-    setTimeout(() => toast("Ahlan! Set your starting balance and create your categories"), 900);
+    setTimeout(() => toast("Ahlan! Zabat el mizaneya w e3mel el fe2at bta3tak"), 900);
   }
 }
 firstRunNudge();

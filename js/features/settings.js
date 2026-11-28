@@ -18,7 +18,7 @@ export function exportBackup() {
   a.download = `fluus-backup-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}.json`;
   a.click();
   URL.revokeObjectURL(a.href);
-  toast("Backup downloaded");
+  toast("Et7amel el backup");
 }
 
 function importBackup(file) {
@@ -34,9 +34,9 @@ function importBackup(file) {
       resetRemainingAnimation();
       closeSheets();
       renderAll();
-      toast("Backup restored");
+      toast("Ragga3na el backup");
     } catch {
-      toast("Hmm, that file doesn't look like a Fluus backup");
+      toast("Hmm, el file da mesh shakl backup Fluus");
     }
   };
   reader.readAsText(file);
@@ -47,22 +47,22 @@ function onWipeMonth() {
   const b = $("#btn-wipe-month");
   if (!b.classList.contains("armed")) {
     b.classList.add("armed");
-    b.textContent = "Sure? This deletes the whole month";
+    b.textContent = "Akeed? Da hayemsa7 el shahr kolo";
     wipeArmTimer = setTimeout(() => {
       b.classList.remove("armed");
-      b.textContent = "Clear this month's data";
+      b.textContent = "Emsa7 data el shahr da";
     }, 3000);
     return;
   }
   clearTimeout(wipeArmTimer);
   b.classList.remove("armed");
-  b.textContent = "Clear this month's data";
+  b.textContent = "Emsa7 data el shahr da";
   delete state.months[viewYM];
   resetRemainingAnimation();
   persist();
   closeSheets();
   renderAll();
-  toast(`${monthShort(viewYM)} wiped clean`);
+  toast(`Etmasa7 ${monthShort(viewYM)}`);
 }
 
 $("#btn-settings").addEventListener("click", () => {
@@ -73,7 +73,7 @@ $("#btn-settings").addEventListener("click", () => {
 
 $("#set-currency").addEventListener("change", () => {
   const v = $("#set-currency").value.trim();
-  if (v) { state.currency = v; persist(); renderAll(); toast(`Currency set to ${v}`); }
+  if (v) { state.currency = v; persist(); renderAll(); toast(`El 3omla ba2et ${v}`); }
 });
 
 $("#btn-export").addEventListener("click", exportBackup);

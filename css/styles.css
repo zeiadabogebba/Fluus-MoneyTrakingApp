@@ -1300,3 +1300,9 @@ html[data-theme="dark"] .acct-total .label { color: var(--on-variant); }
 .money-field .field { padding-right: 44px; font-variant-numeric: tabular-nums; }
 .mf-cur { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 11px; font-weight: 600; letter-spacing: 0.1em; color: var(--on-variant); }
 .field-hint { font-size: 12px; line-height: 16px; color: var(--on-variant); margin-top: -4px; }
+
+/* Greeting + daily allowance icons (Material, same family as the category icons) */
+.greet { display: inline-flex; align-items: center; gap: 4px; }
+.greet-ic { font-size: 14px; color: var(--greet); font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 20; }
+.pill-day > .ms { font-size: 18px; color: #b08a3e; font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24; }
+html[data-theme="dark"] .pill-day > .ms { color: var(--greet); }

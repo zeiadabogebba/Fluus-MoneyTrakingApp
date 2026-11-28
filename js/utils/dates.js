@@ -48,11 +48,20 @@ export const dayKeyOf = (ts) => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
+// Egyptian Franco weekday names, Sunday first (matches Date#getDay)
+export const WEEKDAYS = ["el 7ad", "el Etnein", "el Talat", "el Arba3", "el 5amees", "el Gom3a", "el Sabt"];
+
+// "26 Nov"
+export const dayMonth = (ts) => new Date(ts).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+
+// "el 5amees 26 Nov"
+export const weekdayLabel = (ts) => `${WEEKDAYS[new Date(ts).getDay()]} ${dayMonth(ts)}`;
+
 export const dayLabelOf = (ts) => {
   const k = dayKeyOf(ts);
-  if (k === dayKeyOf(Date.now())) return "Today";
-  if (k === dayKeyOf(Date.now() - 864e5)) return "Yesterday";
-  return new Date(ts).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  if (k === dayKeyOf(Date.now())) return "Enharda";
+  if (k === dayKeyOf(Date.now() - 864e5)) return "Embare7";
+  return weekdayLabel(ts);
 };
 
 export const timeOf = (ts) =>

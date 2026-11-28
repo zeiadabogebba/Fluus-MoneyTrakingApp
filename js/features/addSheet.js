@@ -9,6 +9,8 @@ import { toast } from "../ui/toast.js";
 import { openSheet, closeSheets } from "../ui/sheets.js";
 import { pads, padValue, renderPad, registerPad, fmtBuffer } from "../ui/keypad.js";
 import { renderAll } from "../render/shell.js";
+import { amountInWords } from "../utils/words.js";
+export { amountInWords };
 
 let editingTxId = null;
 let selectedCat = null;
@@ -34,20 +36,20 @@ export function openAddSheet(opts = {}) {
     editingTxId = tx.id;
     pads.add = String(tx.amt % 1 === 0 ? tx.amt : tx.amt.toFixed(2));
     selectedCat = { name: tx.name, icon: tx.icon, color: tx.color };
-    selectedAcct = tx.acct ? { id: tx.acct, name: accountById(tx.acct)?.name || tx.acctName || "Deleted account" } : null;
+    selectedAcct = tx.acct ? { id: tx.acct, name: accountById(tx.acct)?.name || tx.acctName || "7esab etmasa7" } : null;
     $("#add-note").value = tx.note || "";
     const d = new Date(tx.ts);
     $("#edit-date").value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     $("#edit-extras").hidden = false;
-    $("#add-title").textContent = "Edit Expense";
-    $("#btn-save-label").textContent = "Save Changes";
+    $("#add-title").textContent = "3adel el Masrouf";
+    $("#btn-save-label").textContent = "E7faz";
   } else if (!preserve) {
     editingTxId = null;
     pads.add = "";
     $("#add-note").value = "";
     $("#edit-extras").hidden = true;
-    $("#add-title").textContent = "Log Expense";
-    $("#btn-save-label").textContent = "Confirm Expense";
+    $("#add-title").textContent = "Saggel Masrouf";
+    $("#btn-save-label").textContent = "Akked el Masrouf";
     const def = defaultAccount();
     selectedAcct = def ? { id: def.id, name: def.name } : null;
     if (catName) {
@@ -79,7 +81,7 @@ function renderAddAccts() {
   for (const a of list) html += chip(a, selectedAcct && selectedAcct.id === a.id, a.icon, a.color);
   $("#add-accts").innerHTML = html;
   const lbl = $("#add-acct-label");
-  lbl.textContent = selectedAcct ? selectedAcct.name + (state.defaultAccount === selectedAcct.id ? " · default" : "") : "none";
+  lbl.textContent = selectedAcct ? selectedAcct.name + (state.defaultAccount === selectedAcct.id ? " · asasy" : "") : "mafeesh";
   lbl.classList.toggle("is-empty", !selectedAcct);
 }
 
@@ -107,10 +109,10 @@ function renderAddCats() {
   for (const c of state.categories) {
     html += catChipHTML(c, selectedCat && selectedCat.name === c.name);
   }
-  html += `<button class="cchip cchip-new" data-act="new-cat">${icon("plus")}<span>New</span></button>`;
+  html += `<button class="cchip cchip-new" data-act="new-cat">${icon("plus")}<span>Gedid</span></button>`;
   row.innerHTML = html;
   const lbl = $("#add-cat-label");
-  lbl.textContent = selectedCat ? selectedCat.name : "pick one";
+  lbl.textContent = selectedCat ? selectedCat.name : "e5tar wa7da";
   lbl.classList.toggle("is-empty", !selectedCat);
 }
 
@@ -139,33 +141,6 @@ function updateSaveState() {
   const v = padValue("add");
   $("#btn-save").disabled = !(v > 0 && selectedCat);
   $("#btn-save-amt").textContent = v > 0 ? `${fmt(v)} ${state.currency}` : "";
-}
-
-const ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
-const TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
-function below1000(n) {
-  const h = Math.floor(n / 100), r = n % 100;
-  const tail = r < 20 ? ONES[r] : TENS[Math.floor(r / 10)] + (r % 10 ? "-" + ONES[r % 10] : "");
-  if (!h) return tail;
-  return `${ONES[h]} hundred${r ? " and " + tail : ""}`;
-}
-function intWords(n) {
-  if (n === 0) return "zero";
-  const parts = [];
-  for (const [size, name] of [[1e6, "million"], [1e3, "thousand"], [1, ""]]) {
-    const q = Math.floor(n / size);
-    n %= size;
-    if (q) parts.push(below1000(q) + (name ? " " + name : ""));
-  }
-  return parts.join(" ");
-}
-// "One hundred and forty-five Egyptian Pounds"
-export function amountInWords(v, currency) {
-  const unit = /^(le|egp|e£|ج\.?م)$/i.test(currency.trim()) ? "Egyptian Pounds" : currency;
-  const int = Math.floor(v);
-  const dec = Math.round((v - int) * 100);
-  const w = intWords(int) + (dec ? ` and ${dec}/100` : "");
-  return `${w[0].toUpperCase()}${w.slice(1)} ${unit}`;
 }
 
 registerPad("add", () => {
@@ -202,7 +177,7 @@ function saveTx() {
       if (newYM !== viewYM) {
         m.tx.splice(idx, 1);
         ensureMonth(newYM).tx.push(tx);
-        toast(`Moved to ${monthShort(newYM)}`);
+        toast(`Etna2al l ${monthShort(newYM)}`);
       }
     }
   } else {
@@ -225,8 +200,8 @@ function saveTx() {
     const rem = remainingOf(viewYM);
     toast(
       rem === null
-        ? `${selectedCat.name} — ${fmt(amt)} ${state.currency} added`
-        : `${fmt(amt)} ${state.currency} added · ${fmt(rem)} ${state.currency} left`
+        ? `${selectedCat.name} — etdaf ${fmt(amt)} ${state.currency}`
+        : `Etdaf ${fmt(amt)} ${state.currency} · fadel ${fmt(rem)} ${state.currency}`
     );
   }
 
@@ -238,7 +213,7 @@ function saveTx() {
 function resetDeleteBtn() {
   const b = $("#btn-delete");
   b.classList.remove("armed");
-  b.textContent = "Delete";
+  b.textContent = "Emsa7";
   clearTimeout(deleteArmTimer);
 }
 
@@ -246,7 +221,7 @@ function onDeleteTx() {
   const b = $("#btn-delete");
   if (!b.classList.contains("armed")) {
     b.classList.add("armed");
-    b.textContent = "Sure? Tap again";
+    b.textContent = "Akeed? Dous tany";
     deleteArmTimer = setTimeout(resetDeleteBtn, 2600);
     return;
   }
@@ -256,8 +231,8 @@ function onDeleteTx() {
     lastDeleted = { tx: m.tx[idx], ym: viewYM };
     m.tx.splice(idx, 1);
     persist();
-    toast("Spending deleted", {
-      action: "UNDO",
+    toast("Etmasa7 el masrouf", {
+      action: "RAGGA3",
       onAction() {
         ensureMonth(lastDeleted.ym).tx.push(lastDeleted.tx);
         lastDeleted = null;

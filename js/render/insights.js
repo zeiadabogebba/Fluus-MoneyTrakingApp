@@ -35,38 +35,38 @@ function paceCard(st, cats) {
   let tone = "", chip, head, ar, body, ic = "thumb";
   switch (st.pace) {
     case "under":
-      chip = "On Pace"; head = "Mashy 3al 7elw"; ar = "ماشي على الحلو";
-      body = `Spending is <b>${gapPct}% below</b> pace for day ${st.dayOfPeriod}. Projected savings: <b>~${esc(fmt(projEnd))} ${cur}</b> this period.`;
+      chip = "Mashy Tamam"; head = "Mashy 3al 7elw"; ar = "ماشي على الحلو";
+      body = `Saraf-ak <b>${gapPct}% a2al</b> mn el mo3adal le yom ${st.dayOfPeriod}. Hatwaffar ta2reeban <b>~${esc(fmt(projEnd))} ${cur}</b> el shahr da.`;
       break;
     case "on":
-      chip = "Steady"; head = "Right on plan"; ar = "ماشي مظبوط"; ic = "scale";
-      body = `Averaging <b>${esc(fmt(st.avg))} ${cur}/day</b> — within 5% of plan.`
-        + (projEnd < 0 ? ` Trending <b>${esc(fmt(-projEnd))} ${cur} over</b> the cap by period end, so ease off a little.` : ` Projected to end with <b>~${esc(fmt(projEnd))} ${cur}</b>.`);
+      chip = "Sabet"; head = "Mazbout 3al 5etta"; ar = "ماشي مظبوط"; ic = "scale";
+      body = `Bteseraf fel motawaset <b>${esc(fmt(st.avg))} ${cur}/yom</b> — fe 7dood 5% mn el 5etta.`
+        + (projEnd < 0 ? ` Law kammelt keda hatezwed <b>${esc(fmt(-projEnd))} ${cur}</b> 3al sa2f a5er el shahr, fa bel ra7a shewaya.` : ` Hat5allas el shahr be <b>~${esc(fmt(projEnd))} ${cur}</b>.`);
       if (projEnd < 0) tone = " warn";
       break;
     case "over":
-      tone = " warn"; chip = "Over Pace"; head = "Easy ya basha"; ar = "بالراحة يا باشا"; ic = "trend-up";
-      body = `You're <b>${gapPct}% above</b> pace — burning faster than the period. At this rate you end on <b>${esc(fmt(projEnd))} ${cur}</b>.`;
+      tone = " warn"; chip = "Saree3"; head = "Bel ra7a ya basha"; ar = "بالراحة يا باشا"; ic = "trend-up";
+      body = `Enta <b>${gapPct}% fo2</b> el mo3adal — bteseraf asra3 mn el shahr. Bel sor3a di hat5allas be <b>${esc(fmt(projEnd))} ${cur}</b>.`;
       break;
     case "overspent":
-      tone = " bad"; chip = "Overspent"; head = "Past the cap"; ar = "عدّينا الميزانية"; ic = "alert";
-      body = `Spent <b>${esc(fmt(-st.rem))} ${cur}</b> more than the starting balance this period.`;
+      tone = " bad"; chip = "3adeena"; head = "3adeena el sa2f"; ar = "عدّينا الميزانية"; ic = "alert";
+      body = `Saraft <b>${esc(fmt(-st.rem))} ${cur}</b> aktar mn el mizaneya el shahr da.`;
       break;
     case "closed":
-      chip = "Wrapped"; head = "Period closed"; ar = "خلصت"; ic = "check";
-      body = `Spent <b>${esc(fmt(spent))} ${cur}</b> and ended with <b>${esc(fmt(st.rem))} ${cur}</b>.`;
+      chip = "5eles"; head = "El shahr 5eles"; ar = "خلصت"; ic = "check";
+      body = `Saraft <b>${esc(fmt(spent))} ${cur}</b> w 5alast be <b>${esc(fmt(st.rem))} ${cur}</b>.`;
       break;
     default:
-      chip = "Tracking"; head = "Logging the masareef"; ar = "بنسجل"; ic = "sparkles";
-      body = `<b>${esc(fmt(spent))} ${cur}</b> logged so far. Set a starting balance to see pace.`;
+      chip = "Bensaggel"; head = "Bensaggel el masarif"; ar = "بنسجل"; ic = "sparkles";
+      body = `<b>${esc(fmt(spent))} ${cur}</b> etsaggel l7ad dlwa2ty. Zawed el mizaneya 3ashan tshouf el mo3adal.`;
   }
-  if (st.isCurrent && todaySpent === 0 && new Date().getHours() >= 18) body += ` Zero spent today — el ma7af-za level 100.`;
-  else if (topShare >= 30 && st.pace !== "overspent") body += ` ${esc(top.name)} swallowed ${topShare}% of it.`;
+  if (st.isCurrent && todaySpent === 0 && new Date().getHours() >= 18) body += ` Masraftsh 7aga enharda — ma7fooz level 100.`;
+  else if (topShare >= 30 && st.pace !== "overspent") body += ` ${esc(top.name)} akalet ${topShare}% mno.`;
 
   return `
     <div class="pace${tone}">
       <div class="pace-body">
-        <div class="pace-tags"><span class="label">Pace Insight</span><span class="pace-chip"><span class="dot"></span>${chip}</span></div>
+        <div class="pace-tags"><span class="label">Mo2asher el Saraf</span><span class="pace-chip"><span class="dot"></span>${chip}</span></div>
         <p class="pace-head">${head} <span dir="rtl">(${ar})</span></p>
         <p>${body}</p>
       </div>
@@ -79,7 +79,7 @@ function chartPanel(st) {
   let bars = "", axis = "", title, pill = "";
 
   if (chartMode === "daily") {
-    title = "Daily Spending";
+    title = "El Saraf el Yomy";
     const perDay = perDayTotals(viewYM, st);
     const max = Math.max(...perDay, 1);
     const todayIdx = st.isCurrent ? st.dayOfPeriod - 1 : -1;
@@ -102,12 +102,12 @@ function chartPanel(st) {
     }
     const ax = (i) => dayDate(st.pStart, i).toLocaleDateString("en-GB", { month: "short", day: "numeric" });
     const sp = [...spikes].sort((a, b) => a - b);
-    const spikeTxt = sp.length ? `<span class="ax-spike">Day ${sp.map((i) => dayDate(st.pStart, i).getDate()).join("-")} ${sp.length > 1 ? "spikes" : "spike"}</span>` : "";
+    const spikeTxt = sp.length ? `<span class="ax-spike">Yom ${sp.map((i) => dayDate(st.pStart, i).getDate()).join("-")} ertefa3</span>` : "";
     const mid = Math.floor(st.totalDays / 2);
-    axis = `<span>${ax(0)}</span>${spikeTxt}<span>${ax(mid)}</span>${st.isCurrent ? `<span class="ax-today">Today (${dayDate(st.pStart, todayIdx).getDate()})</span>` : `<span>${ax(st.totalDays - 1)}</span>`}`;
-    if (st.isCurrent) pill = `<span class="today-pill"><span class="dot"></span>Day ${st.dayOfPeriod} (Today)</span>`;
+    axis = `<span>${ax(0)}</span>${spikeTxt}<span>${ax(mid)}</span>${st.isCurrent ? `<span class="ax-today">Enharda (${dayDate(st.pStart, todayIdx).getDate()})</span>` : `<span>${ax(st.totalDays - 1)}</span>`}`;
+    if (st.isCurrent) pill = `<span class="today-pill"><span class="dot"></span>Yom ${st.dayOfPeriod} (Enharda)</span>`;
   } else if (chartMode === "weekly") {
-    title = "Weekly Spending";
+    title = "El Saraf el Osbou3y";
     const perDay = perDayTotals(viewYM, st);
     const weeks = [];
     for (let i = 0; i < st.totalDays; i += 7) weeks.push(perDay.slice(i, i + 7).reduce((s, v) => s + v, 0));
@@ -116,14 +116,14 @@ function chartPanel(st) {
     weeks.forEach((v, w) => {
       const h = v === 0 ? 2 : Math.max(5, (v / max) * 100);
       const cls = w === curW ? "b-today" : st.isCurrent && w > curW ? "b-future" : v === 0 ? "b-zero" : "";
-      bars += `<div class="bar-col" title="Week ${w + 1}: ${fmt(v)} ${esc(state.currency)}">
+      bars += `<div class="bar-col" title="Osbou3 ${w + 1}: ${fmt(v)} ${esc(state.currency)}">
         ${v > 0 ? `<span class="bar-tag bar-tag-quiet">${kfmt(v)}</span>` : ""}
         <span class="bar ${cls}" style="height:${h}%; animation-delay:${w * 60}ms"></span></div>`;
     });
-    axis = weeks.map((_, w) => `<span${w === curW ? ' class="ax-today"' : ""}>W${w + 1}</span>`).join("");
-    if (curW >= 0) pill = `<span class="today-pill"><span class="dot"></span>Week ${curW + 1} (Now)</span>`;
+    axis = weeks.map((_, w) => `<span${w === curW ? ' class="ax-today"' : ""}>O${w + 1}</span>`).join("");
+    if (curW >= 0) pill = `<span class="today-pill"><span class="dot"></span>Osbou3 ${curW + 1} (Dlwa2ty)</span>`;
   } else {
-    title = "Spending by Period";
+    title = "El Saraf kol Shahr";
     const yms = Array.from({ length: 6 }, (_, k) => shiftYM(viewYM, k - 5));
     const vals = yms.map((ym) => spentOf(ym));
     const max = Math.max(...vals, 1);
@@ -135,7 +135,7 @@ function chartPanel(st) {
         <span class="bar ${cls}" style="height:${h}%; animation-delay:${k * 60}ms"></span></div>`;
     });
     axis = yms.map((ym, k) => `<span${k === 5 ? ' class="ax-today"' : ""}>${esc(monthShort(ym).slice(0, 3))}</span>`).join("");
-    pill = `<span class="today-pill"><span class="dot"></span>Last 6 periods</span>`;
+    pill = `<span class="today-pill"><span class="dot"></span>A5er 6 shohour</span>`;
   }
 
   return `
@@ -159,17 +159,17 @@ export function renderInsights() {
 
   const header = `
     <div class="an-bar">
-      <div class="seg" role="tablist" aria-label="Chart range">
-        ${["daily", "weekly", "monthly"].map((k) => `<button role="tab" aria-selected="${chartMode === k}" class="${chartMode === k ? "active" : ""}" data-chart-mode="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}
+      <div class="seg" role="tablist" aria-label="El modda">
+        ${["daily", "weekly", "monthly"].map((k) => `<button role="tab" aria-selected="${chartMode === k}" class="${chartMode === k ? "active" : ""}" data-chart-mode="${k}">${{ daily: "Yomy", weekly: "Osbou3y", monthly: "Shahry" }[k]}</button>`).join("")}
       </div>
-      <button class="export-btn" data-act="export">${icon("download")}Export</button>
+      <button class="export-btn" data-act="export">${icon("download")}Tasdeer</button>
     </div>`;
 
   const footer = `
     <div class="note-card">
       <div class="nc-l">
         <span class="nc-ic">${icon("ledger")}</span>
-        <div><p>Local Ledger</p><p>Saved on this device · export a backup anytime</p></div>
+        <div><p>Segel Ma7aly</p><p>Mat7foz 3al gehaz da · e3mel backup ay wa2t</p></div>
       </div>
       ${icon("check")}
     </div>`;
@@ -178,8 +178,8 @@ export function renderInsights() {
     box.innerHTML = header + `
       <div class="card empty">
         <span class="e-icon">${icon("chart")}</span>
-        <div class="e-title">No data yet</div>
-        <div class="e-sub">${m.start !== null ? `Fresh period, full wallet — ${esc(fmt(m.start))} ${cur} ready. Yalla!` : "Log a few spendings and the charts wake up."}</div>
+        <div class="e-title">Lessa mafeesh data</div>
+        <div class="e-sub">${m.start !== null ? `Shahr gedid w el ma7faza malyana — ${esc(fmt(m.start))} ${cur} gahzeen. Yalla!` : "Saggel kam masrouf w el charts hatesha8al."}</div>
       </div>` + (chartMode === "monthly" ? chartPanel(st) : "") + footer;
     return;
   }
@@ -191,30 +191,30 @@ export function renderInsights() {
   if (st.isCurrent && st.hasStart && st.dayOfPeriod >= 3) {
     const proj = Math.round(st.avg * st.totalDays);
     const under = proj <= m.start;
-    fourth = `<div class="card metric"><span class="label">Projected Total</span>
+    fourth = `<div class="card metric"><span class="label">El Metwa2a3</span>
       <div><div class="m-val"><span class="t-num">${esc(fmt(proj))}</span><small>${cur}</small></div>
-      <p class="m-sub ${under ? "good" : "bad"}">${under ? "Under" : "Over"} ${esc(fmt(m.start))} cap</p></div></div>`;
+      <p class="m-sub ${under ? "good" : "bad"}">${under ? "Ta7t" : "Fo2"} el sa2f (${esc(fmt(m.start))})</p></div></div>`;
   } else if (!st.isCurrent && st.rem !== null) {
-    fourth = `<div class="card metric"><span class="label">Ended With</span>
+    fourth = `<div class="card metric"><span class="label">5alast be</span>
       <div><div class="m-val"><span class="t-num">${esc(fmt(st.rem))}</span><small>${cur}</small></div>
-      <p class="m-sub ${st.rem >= 0 ? "good" : "bad"}">Final balance</p></div></div>`;
+      <p class="m-sub ${st.rem >= 0 ? "good" : "bad"}">El rased el neha2y</p></div></div>`;
   } else {
-    fourth = `<div class="card metric"><span class="label">Categories</span>
+    fourth = `<div class="card metric"><span class="label">El Fe2at</span>
       <div><div class="m-val"><span class="t-num">${cats.length}</span></div>
-      <p class="m-sub">In use this period</p></div></div>`;
+      <p class="m-sub">Mosta5dama el shahr da</p></div></div>`;
   }
 
   const metrics = `
     <div class="metrics">
-      <div class="card metric"><span class="label">Total Spent</span>
+      <div class="card metric"><span class="label">Egmaly el Saraf</span>
         <div><div class="m-val"><span class="t-num">${esc(fmt(spent))}</span><small>${cur}</small></div>
-        <p class="m-sub">${m.tx.length} transaction${m.tx.length === 1 ? "" : "s"}</p></div></div>
-      <div class="card metric"><span class="label">Avg / Day</span>
+        <p class="m-sub">${m.tx.length} masrouf</p></div></div>
+      <div class="card metric"><span class="label">El Motawaset / Yom</span>
         <div><div class="m-val"><span class="t-num">${esc(fmt(st.avg))}</span><small>${cur}</small></div>
-        <p class="m-sub">Over ${st.dayOfPeriod} day${st.dayOfPeriod === 1 ? "" : "s"}</p></div></div>
-      <div class="card metric"><span class="label">Top Velocity</span>
+        <p class="m-sub">3ala ${st.dayOfPeriod} yom</p></div></div>
+      <div class="card metric"><span class="label">Akter Fe2a</span>
         <div><div class="m-val"><span class="t-num">${esc(fmt(top.amt))}</span><small>${cur}</small></div>
-        <p class="m-sub">${esc(top.name)} · ${Math.round((top.amt / spent) * 100)}% share</p></div></div>
+        <p class="m-sub">${esc(top.name)} · ${Math.round((top.amt / spent) * 100)}% mn el saraf</p></div></div>
       ${fourth}
     </div>`;
 
@@ -223,12 +223,12 @@ export function renderInsights() {
   const restN = cats.slice(MAXSEG).reduce((s, c) => s + c.n, 0);
   const strip = segs.map((c, i) => `<i style="width:${(c.amt / spent) * 100}%; background:${c.color}; animation-delay:${i * 50}ms"></i>`).join("")
     + (restAmt > 0 ? `<i style="width:${(restAmt / spent) * 100}%; background:${REST_COLOR}"></i>` : "");
-  if (restAmt > 0) segs.push({ name: "Everything else", icon: "more", color: "var(--on-variant)", amt: restAmt, n: restN, rest: true });
+  if (restAmt > 0) segs.push({ name: "Kol 7aga tanya", icon: "more", color: "var(--on-variant)", amt: restAmt, n: restN, rest: true });
   const rows = segs.map((c, i) => `
     <button class="rank-row" style="--c:${c.color}" data-leg="${c.rest ? "__rest__" : esc(c.name)}">
       <span class="rr-top">
         <span class="rr-l"><span class="rr-ic">${icon(c.icon)}</span>
-          <span style="min-width:0"><span class="rr-name" style="display:block">${esc(c.name)}</span><span class="rr-sub">${c.n} spending${c.n === 1 ? "" : "s"}</span></span></span>
+          <span style="min-width:0"><span class="rr-name" style="display:block">${esc(c.name)}</span><span class="rr-sub">${c.n} masrouf</span></span></span>
         <span class="rr-r"><span class="rr-amt" style="display:block">${esc(fmt(c.amt))} <small>${cur}</small></span><span class="rr-sub">${Math.round((c.amt / spent) * 100)}%</span></span>
       </span>
       <span class="rr-track"><i style="width:${Math.round((c.amt / spent) * 100)}%; animation-delay:${i * 50}ms"></i></span>
@@ -237,8 +237,8 @@ export function renderInsights() {
   const ranked = `
     <div class="card panel">
       <div class="panel-h">
-        <div><h2>Where It Went</h2><p>Ranked expenditure ledger</p></div>
-        <span class="cat-count">${cats.length} ${cats.length === 1 ? "Category" : "Categories"}</span>
+        <div><h2>Ra7et Fein</h2><p>El fe2at bel tarteeb</p></div>
+        <span class="cat-count">${cats.length} ${cats.length === 1 ? "Fe2a" : "Fe2at"}</span>
       </div>
       <div class="segbar solid">${strip}</div>
       <div class="rank">${rows}</div>

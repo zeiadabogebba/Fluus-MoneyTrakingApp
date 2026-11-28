@@ -29,13 +29,13 @@ function animateNumber(el, from, to) {
 }
 
 const PACE = {
-  under: { t: "On Track", cls: "ok" },
-  on: { t: "On Pace", cls: "ok" },
-  over: { t: "Over Pace", cls: "warn" },
-  overspent: { t: "Overspent", cls: "bad" },
-  closed: { t: "Closed", cls: "ok" },
-  future: { t: "Upcoming", cls: "ok" },
-  none: { t: "No cap set", cls: "warn" },
+  under: { t: "Mashy Tamam", cls: "ok" },
+  on: { t: "Mazbout", cls: "ok" },
+  over: { t: "Bel Ra7a", cls: "warn" },
+  overspent: { t: "3adeena el 7ad", cls: "bad" },
+  closed: { t: "5eles", cls: "ok" },
+  future: { t: "Gay", cls: "ok" },
+  none: { t: "Mafeesh Mizaneya", cls: "warn" },
 };
 
 export function renderHero() {
@@ -50,15 +50,15 @@ export function renderHero() {
     const prevRem = remainingOf(prevYM);
     const carryBtn =
       prevRem !== null && prevRem > 0
-        ? `<button class="ghost-btn" data-act="carry-over" data-carry="${prevRem}">Carry over ${fmt(prevRem)} ${cur} from ${monthShort(prevYM)}</button>`
+        ? `<button class="ghost-btn" data-act="carry-over" data-carry="${prevRem}">Ra7el ${fmt(prevRem)} ${cur} mn ${monthShort(prevYM)}</button>`
         : "";
     hero.className = "card hero hero-setup";
     hero.innerHTML = `
       <span class="e-icon">${icon(st.isFuture ? "sparkles" : "wallet")}</span>
-      <h3>${st.isFuture ? `Planning ahead for ${monthShort(viewYM)}?` : `New period, who dis?`}</h3>
-      <p>Add where this period's money comes from — salary, freelance, family — and Fluus tracks what's left.</p>
+      <h3>${st.isFuture ? `Bet5atat l ${monthShort(viewYM)} badry?` : `Shahr gedid, ahlan!`}</h3>
+      <p>Zawed el felous gaya mnein el shahr da — mortab, freelance, el 3eila — w Fluus hay7seblak el fadel.</p>
       <div class="setup-btns">
-        <button class="save-btn small" data-act="edit-balance">Set up budget</button>
+        <button class="save-btn small" data-act="edit-balance">Zabat el Mizaneya</button>
         ${carryBtn}
       </div>`;
     tiles.innerHTML = "";
@@ -67,7 +67,7 @@ export function renderHero() {
 
   hero.className = "card hero";
 
-  const label = !st.hasStart ? "Spent so far" : isCurrent ? "Remaining Budget" : st.isFuture ? "Planned Budget" : "Ended With";
+  const label = !st.hasStart ? "Etsaraf l7ad dlwa2ty" : isCurrent ? "El Fadel mn el Mizaneya" : st.isFuture ? "Mizaneya Mo5atata" : "5alast be";
   const numVal = st.hasStart ? rem : spent;
 
   let track = "";
@@ -77,14 +77,14 @@ export function renderHero() {
       track = `
         <div class="track-wrap">
           <div class="track"><i class="t-over"></i></div>
-          <div class="track-legend"><span>${pct}% allocated (${esc(fmt(spent))} ${cur} spent)</span><span class="c-error">${esc(fmt(-rem))} ${cur} over</span></div>
+          <div class="track-legend"><span>${pct}% etsaraf (${esc(fmt(spent))} ${cur})</span><span class="c-error">zawedt ${esc(fmt(-rem))} ${cur}</span></div>
         </div>`;
     } else {
       const w = Math.max(0, Math.min(100, (spent / m.start) * 100));
       track = `
         <div class="track-wrap">
-          <div class="track" role="img" aria-label="${pct}% of the budget spent">${w > 0 ? `<i class="t-spent" style="width:${w}%"></i>` : ""}<i class="t-left"></i></div>
-          <div class="track-legend"><span>${pct}% allocated (${esc(fmt(spent))} ${cur} spent)</span><span class="tl-r">${100 - pct}% remaining</span></div>
+          <div class="track" role="img" aria-label="${pct}% mn el mizaneya etsaraf">${w > 0 ? `<i class="t-spent" style="width:${w}%"></i>` : ""}<i class="t-left"></i></div>
+          <div class="track-legend"><span>${pct}% etsaraf (${esc(fmt(spent))} ${cur})</span><span class="tl-r">${100 - pct}% fadel</span></div>
         </div>`;
     }
   }
@@ -92,16 +92,16 @@ export function renderHero() {
   let pills = "";
   if (isCurrent && st.hasStart) {
     const allowance = rem < 0
-      ? `<div class="pill bad">${icon("alert")}<div class="pill-txt"><span class="label">Daily Allowance</span><b>Nothing left — ${esc(fmt(-rem))} ${cur} over</b></div></div>`
-      : `<div class="pill"><span class="pill-emoji">☀️</span><div class="pill-txt"><span class="label">Daily Allowance</span><b>${esc(fmt(st.safeToday))} ${cur} safe spend</b></div></div>`;
+      ? `<div class="pill bad">${icon("alert")}<div class="pill-txt"><span class="label">Masrouf el Yom</span><b>Mafadelsh 7aga — zawedt ${esc(fmt(-rem))} ${cur}</b></div></div>`
+      : `<div class="pill pill-day">${icon("sun")}<div class="pill-txt"><span class="label">Masrouf el Yom</span><b>Te2dar tesraf ${esc(fmt(st.safeToday))} ${cur}</b></div></div>`;
     const diff = st.spent - st.idealSpent;
     let run;
-    if (st.pace === "under") run = `<div class="pill good">${icon("check")}<div class="pill-txt"><span class="label">Run Rate Pace</span><b>${esc(fmt(-diff))} ${cur} under pace</b></div></div>`;
-    else if (st.pace === "on") run = `<div class="pill good">${icon("scale")}<div class="pill-txt"><span class="label">Run Rate Pace</span><b>Right on pace</b></div></div>`;
-    else run = `<div class="pill warn">${icon("trend-up")}<div class="pill-txt"><span class="label">Run Rate Pace</span><b>${esc(fmt(diff))} ${cur} over pace</b></div></div>`;
+    if (st.pace === "under") run = `<div class="pill good">${icon("check")}<div class="pill-txt"><span class="label">Sor3et el Saraf</span><b>${esc(fmt(-diff))} ${cur} ta7t el mo3adal</b></div></div>`;
+    else if (st.pace === "on") run = `<div class="pill good">${icon("scale")}<div class="pill-txt"><span class="label">Sor3et el Saraf</span><b>Mazbout 3al mo3adal</b></div></div>`;
+    else run = `<div class="pill warn">${icon("trend-up")}<div class="pill-txt"><span class="label">Sor3et el Saraf</span><b>${esc(fmt(diff))} ${cur} fo2 el mo3adal</b></div></div>`;
     pills = `<div class="pills">${allowance}${run}</div>`;
   } else if (!st.hasStart) {
-    pills = `<button class="set-link" data-act="edit-balance">Add income sources to track what's left →</button>`;
+    pills = `<button class="set-link" data-act="edit-balance">Zawed masader el da5l 3ashan tetabe3 el fadel →</button>`;
   }
 
   hero.innerHTML = `
@@ -110,9 +110,9 @@ export function renderHero() {
         <span class="label">${label}</span>
         <div class="hero-num${st.hasStart && rem < 0 ? " is-low" : ""}"><span class="t-display" id="r-remaining">${esc(fmt(numVal))}</span><span class="cur">${cur}</span></div>
       </div>
-      <button class="cap" data-act="edit-balance" aria-label="Edit starting balance">
-        <span class="label">Cap</span>
-        <span class="cap-val">${st.hasStart ? `${esc(fmt(m.start))} ${cur}` : "Set"}${icon("edit")}</span>
+      <button class="cap" data-act="edit-balance" aria-label="3adel el mizaneya">
+        <span class="label">El Sa2f</span>
+        <span class="cap-val">${st.hasStart ? `${esc(fmt(m.start))} ${cur}` : "7aded"}${icon("edit")}</span>
       </button>
     </div>
     ${track}
@@ -125,13 +125,13 @@ export function renderHero() {
 
   const p = PACE[st.pace];
   tiles.innerHTML = `
-    <div class="card tile"><span class="label">Start Budget</span>
+    <div class="card tile"><span class="label">El Mizaneya</span>
       <span class="tile-v">${st.hasStart ? esc(fmt(m.start)) : "—"} <span class="label">${cur}</span></span></div>
-    <div class="card tile"><span class="label">Total Logged</span>
+    <div class="card tile"><span class="label">Etsaraf</span>
       <span class="tile-v">${esc(fmt(spent))} <span class="label">${cur}</span></span></div>
-    <div class="card tile"><span class="label">Pace Status</span>
+    <div class="card tile"><span class="label">El 7ala</span>
       <div class="tile-status ${p.cls}"><span class="dot"></span>${p.t}</div></div>`;
 
-  if (isCurrent && rem !== null) document.title = `Fluus · ${fmt(rem)} ${state.currency} left`;
+  if (isCurrent && rem !== null) document.title = `Fluus · fadel ${fmt(rem)} ${state.currency}`;
   else document.title = "Fluus · فلوس";
 }

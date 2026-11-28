@@ -14,10 +14,10 @@ export function renderLatest() {
   box.className = "latest";
   box.innerHTML = `
     <div class="sec-head">
-      <span class="label">Latest Log</span>
-      <button class="sh-link" data-tab="history">View History ${icon("arrow-r")}</button>
+      <span class="label">A5er Masrouf</span>
+      <button class="sh-link" data-tab="history">Shouf el Segel ${icon("arrow-r")}</button>
     </div>
-    <button class="card log-card" style="--c:${t.color}" data-tx="${t.id}" aria-label="Edit ${esc(t.note || t.name)}">
+    <button class="card log-card" style="--c:${t.color}" data-tx="${t.id}" aria-label="3adel ${esc(t.note || t.name)}">
       <span class="log-l">
         <span class="log-ic">${icon(t.icon)}</span>
         <span class="log-mid">
