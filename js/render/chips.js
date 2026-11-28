@@ -27,20 +27,25 @@ export function renderChips() {
     $("#chips").innerHTML = `
       <button class="chip chip-new chip-wide" data-act="new-cat-home">
         <span class="chip-emoji">${icon("plus")}</span>
-        <span class="chip-name">Create your first category</span>
+        <span class="chip-mid"><span class="chip-name">Create your first category</span>
+        <span class="chip-amt">tap to log quickly after</span></span>
       </button>`;
     return;
   }
 
+  const cur = esc(state.currency);
   $("#chips").innerHTML =
     state.categories
       .map(
         (c, i) => `
-      <button class="chip${manageCats ? " managing" : ""}" style="--c:${c.color}; animation-delay:${Math.min(i * 35, 280)}ms" data-chip-cat="${esc(c.name)}" aria-label="${manageCats ? `Remove ${esc(c.name)}` : esc(c.name)}">
+      <button class="chip${manageCats ? " managing" : ""}" style="--c:${c.color}; animation-delay:${Math.min(i * 30, 240)}ms" data-chip-cat="${esc(c.name)}" aria-label="${manageCats ? `Remove ${esc(c.name)}` : `Log ${esc(c.name)}`}">
         ${manageCats ? `<span class="chip-x">${icon("x")}</span>` : ""}
         <span class="chip-emoji">${icon(c.icon)}</span>
-        <span class="chip-name">${esc(c.name)}</span>
-        <span class="chip-amt">${totals[c.name] ? esc(fmt(totals[c.name])) + " " + esc(state.currency) : "·"}</span>
+        <span class="chip-mid">
+          <span class="chip-name">${esc(c.name)}</span>
+          <span class="chip-amt">${totals[c.name] ? esc(fmt(totals[c.name])) + " " + cur : "0 " + cur}</span>
+        </span>
+        <span class="chip-plus">${icon("plus")}</span>
       </button>`
       )
       .join("") +
@@ -48,8 +53,7 @@ export function renderChips() {
       ? ""
       : `<button class="chip chip-new" data-act="new-cat-home">
           <span class="chip-emoji">${icon("plus")}</span>
-          <span class="chip-name">new</span>
-          <span class="chip-amt">category</span>
+          <span class="chip-mid"><span class="chip-name">New slot</span><span class="chip-amt">category</span></span>
         </button>`);
 }
 

@@ -3,6 +3,7 @@ import { state, monthData, ensureMonth } from "./state.js";
 import { viewYM, setViewYM } from "./viewState.js";
 import { shiftYM, periodStartOf } from "./utils/dates.js";
 import { round2, fmt } from "./utils/format.js";
+import { dayIndex, dayDate } from "./utils/period.js";
 import { persist } from "./persist.js";
 import { toast } from "./ui/toast.js";
 import { closeSheets } from "./ui/sheets.js";
@@ -14,6 +15,8 @@ import { resetRemainingAnimation } from "./render/hero.js";
 import { openAddSheet, pickCategory } from "./features/addSheet.js";
 import { openBalanceSheet } from "./features/balanceSheet.js";
 import { openCatSheet, pickIcon } from "./features/categorySheet.js";
+import { exportBackup } from "./features/settings.js";
+import { showTab } from "./ui/tabs.js";
 
 function goToMonth(ym) {
   setViewYM(ym);
@@ -26,8 +29,13 @@ $("#m-prev").addEventListener("click", () => goToMonth(shiftYM(viewYM, -1)));
 $("#m-next").addEventListener("click", () => goToMonth(shiftYM(viewYM, +1)));
 
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-key],[data-qamt],[data-act],[data-chip-cat],[data-pick-cat],[data-tx],[data-filter],[data-leg],[data-bar-day],[data-icon-pick]");
+  const t = e.target.closest("[data-key],[data-qamt],[data-act],[data-chip-cat],[data-pick-cat],[data-tx],[data-filter],[data-leg],[data-bar-day],[data-icon-pick],[data-tab]");
   if (!t) return;
+
+  if (t.dataset.tab) {
+    showTab(t.dataset.tab);
+    return;
+  }
 
   if (t.dataset.key !== undefined) {
     const pad = t.closest(".keypad").dataset.pad;
@@ -55,6 +63,7 @@ document.addEventListener("click", (e) => {
       }
       case "new-cat": openCatSheet(true); return;
       case "new-cat-home": openCatSheet(false); return;
+      case "export": exportBackup(); return;
     }
     return;
   }
@@ -87,16 +96,16 @@ document.addEventListener("click", (e) => {
     setFilterCat(t.dataset.leg === "__rest__" ? null : t.dataset.leg);
     renderFilters();
     renderHistory();
-    document.querySelector(".history").scrollIntoView({ behavior: "smooth", block: "start" });
+    showTab("history");
     return;
   }
 
   if (t.dataset.barDay) {
     const i = Number(t.dataset.barDay);
     const pStart = periodStartOf(viewYM);
-    const date = new Date(pStart + i * 86400000);
+    const date = dayDate(pStart, i);
     const total = monthData(viewYM).tx
-      .filter((x) => Math.round((x.ts - pStart) / 86400000) === i)
+      .filter((x) => dayIndex(x.ts, pStart) === i)
       .reduce((s, x) => s + x.amt, 0);
     const label = date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
     toast(`${label} — ${total ? fmt(total) + " " + state.currency : "nothing spent"}`);

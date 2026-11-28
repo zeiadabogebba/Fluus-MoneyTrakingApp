@@ -38,14 +38,14 @@ export function openAddSheet(opts = {}) {
     $("#edit-date").value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     $("#edit-extras").hidden = false;
     $("#add-title").textContent = "Edit spending";
-    $("#btn-save").textContent = "Save changes";
+    $("#btn-save-label").textContent = "Save changes";
   } else if (!preserve) {
     editingTxId = null;
     pads.add = "";
     $("#add-note").value = "";
     $("#edit-extras").hidden = true;
     $("#add-title").textContent = "Add spending";
-    $("#btn-save").textContent = "Add spending";
+    $("#btn-save-label").textContent = "Confirm spending";
     if (catName) {
       const c = state.categories.find((c) => c.name === catName);
       selectedCat = c ? { name: c.name, icon: c.icon, color: c.color } : null;
@@ -74,6 +74,9 @@ function renderAddCats() {
   }
   html += `<button class="cchip cchip-new" data-act="new-cat"><span class="cc-ic">${icon("plus")}</span> new</button>`;
   row.innerHTML = html;
+  const lbl = $("#add-cat-label");
+  lbl.textContent = selectedCat ? selectedCat.name : "pick one";
+  lbl.classList.toggle("is-empty", !selectedCat);
 }
 
 const catChipHTML = (c, active) =>
@@ -84,19 +87,23 @@ const catChipHTML = (c, active) =>
 function updateAfterLine() {
   const el = $("#amount-after");
   const rem = remainingOf(viewYM);
-  if (rem === null || viewYM !== currentPeriodYM()) { el.innerHTML = "&nbsp;"; el.classList.remove("neg"); return; }
+  const well = $("#forecast");
+  if (rem === null || viewYM !== currentPeriodYM()) { well.hidden = true; return; }
+  well.hidden = false;
   let base = rem;
   if (editingTxId) {
     const old = monthData(viewYM).tx.find((t) => t.id === editingTxId);
     if (old) base = round2(base + old.amt);
   }
   const after = round2(base - padValue("add"));
-  el.textContent = `Left after: ${fmt(after)} ${state.currency}`;
+  el.innerHTML = `${esc(fmt(after))}<small>${esc(state.currency)}</small>`;
   el.classList.toggle("neg", after < 0);
 }
 
 function updateSaveState() {
-  $("#btn-save").disabled = !(padValue("add") > 0 && selectedCat);
+  const v = padValue("add");
+  $("#btn-save").disabled = !(v > 0 && selectedCat);
+  $("#btn-save-amt").textContent = v > 0 ? `${fmt(v)} ${state.currency} →` : "";
 }
 
 registerPad("add", () => {

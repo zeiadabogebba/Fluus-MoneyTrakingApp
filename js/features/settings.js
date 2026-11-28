@@ -10,7 +10,7 @@ import { setFilterCat } from "../render/history.js";
 import { resetRemainingAnimation } from "../render/hero.js";
 import { renderSyncUI } from "../sync.js";
 
-function exportBackup() {
+export function exportBackup() {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);

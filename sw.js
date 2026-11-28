@@ -1,6 +1,6 @@
 /* Fluus service worker — offline-first app shell */
 
-const CACHE = "fluus-v20";
+const CACHE = "fluus-v21";
 
 const SHELL = [
   ".",
@@ -17,12 +17,15 @@ const SHELL = [
   "js/events.js",
   "js/utils/format.js",
   "js/utils/dates.js",
+  "js/utils/period.js",
   "js/ui/toast.js",
   "js/ui/sheets.js",
   "js/ui/theme.js",
   "js/ui/keypad.js",
+  "js/ui/tabs.js",
   "js/render/hero.js",
   "js/render/chips.js",
+  "js/render/overview.js",
   "js/render/insights.js",
   "js/render/history.js",
   "js/render/shell.js",
