@@ -26,7 +26,7 @@ calendar.
 
 - **Starting balance + payday** — define what "this period" means for you, not the calendar
 - **Budget screen** — each period's budget is the sum of its income sources (salary, freelance, family…), plus payday and carry-over
-- **Spending accounts** — Cash, InstaPay, cards… each with a purpose; pick a default, override it per spending, see spend per account
+- **Spending accounts** — Cash, InstaPay, cards… each with a purpose and a live balance; the default account funds the monthly budget, income deposits and spendings update balances, and the Budget screen shows the combined total
 - **Custom categories** — name, icon, and color, created inline while logging a spend
 - **Three views** — Overview (budget gauge, Quick Vault, latest log), History (allocation + day-grouped ledger), Analytics (pace insight, daily histogram, ranked categories); side by side on desktop
 - **Live insights** — daily histogram with average line and spike callout, ranked category breakdown, run-rate pace, projected end-of-period balance

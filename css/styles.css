@@ -1253,3 +1253,50 @@ html[data-theme="dark"] .tx-acct { color: var(--on-variant); }
   body[data-tab="budget"] #view-history, body[data-tab="budget"] #view-analytics { display: none; }
   body[data-tab="budget"] .dock-tab[data-tab="budget"] { color: var(--accent); }
 }
+
+/* Account balances */
+.acct { flex-direction: column; align-items: stretch; gap: 10px; }
+.ac-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+.ac-amt { font-family: var(--font-head); font-size: 18px; letter-spacing: -0.02em; }
+.ac-amt small { font-family: var(--font-body); }
+.ac-set { font-size: 13px; line-height: 22px; font-weight: 600; color: var(--secondary); }
+html[data-theme="dark"] .ac-set { color: var(--accent); }
+.ac-fund {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--r-lg);
+  background: var(--low);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--on-variant);
+}
+.ac-fund .ms { font-size: 16px; color: var(--c); }
+.ac-fund > span:nth-child(2) { flex: 1; min-width: 0; }
+.ac-fund b { color: var(--on-surface); font-weight: 600; white-space: nowrap; }
+.ac-fund > span:last-child { font-weight: 600; white-space: nowrap; }
+.acct-fund { box-shadow: var(--shadow-sm), inset 0 0 0 1px color-mix(in srgb, var(--c) 35%, transparent); }
+
+.acct-total {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: var(--space-md);
+  margin-bottom: var(--space-xs);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.acct-total > div { flex: 0 0 auto; }
+.acct-total .label { white-space: nowrap; color: color-mix(in srgb, var(--on-primary) 70%, transparent); }
+.at-val { display: flex; align-items: baseline; gap: 6px; margin-top: 2px; }
+.at-val .cur { font-size: 13px; font-weight: 600; opacity: 0.7; }
+.at-note { font-size: 12px; line-height: 16px; opacity: 0.75; text-align: right; }
+html[data-theme="dark"] .acct-total { background: var(--highest); color: var(--on-surface); box-shadow: inset 0 0 0 1px var(--fab-border); }
+html[data-theme="dark"] .acct-total .label { color: var(--on-variant); }
+
+.money-field { position: relative; }
+.money-field .field { padding-right: 44px; font-variant-numeric: tabular-nums; }
+.mf-cur { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 11px; font-weight: 600; letter-spacing: 0.1em; color: var(--on-variant); }
+.field-hint { font-size: 12px; line-height: 16px; color: var(--on-variant); margin-top: -4px; }

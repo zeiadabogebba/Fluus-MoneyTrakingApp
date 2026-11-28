@@ -70,3 +70,35 @@ export const accountById = (id) => accounts().find((a) => a.id === id) || null;
 export const defaultAccount = () => accountById(state.defaultAccount);
 // Display name for a spending's account; falls back to the snapshot if the account was deleted.
 export const txAccountName = (t) => (t.acct ? (accountById(t.acct)?.name || t.acctName || null) : null);
+
+// ---- Account balances --------------------------------------------------------
+// An account's balance is what the user typed (`opening`, as of `openingTs`),
+// plus income deposited into it, minus spendings paid from it — counting only
+// entries created after the balance was typed (the typed number already
+// includes anything earlier). Creation time comes from the uid() timestamp.
+export const createdAt = (rec, fallback = 0) => {
+  const id = String(rec.id || "");
+  const c = parseInt(id.slice(0, -5), 36);
+  return c > 1.5e12 && c < 4e12 ? c : fallback;
+};
+
+export function accountBalance(a) {
+  if (!a || typeof a.opening !== "number") return null;
+  const since = a.openingTs || 0;
+  let bal = a.opening;
+  for (const m of Object.values(state.months)) {
+    if (Array.isArray(m.income)) for (const x of m.income) {
+      if (x.acct === a.id && createdAt(x) >= since) bal += x.amt;
+    }
+    for (const t of m.tx) {
+      if (t.acct === a.id && createdAt(t, t.ts) >= since) bal -= t.amt;
+    }
+  }
+  return round2(bal);
+}
+
+// Sum of every account that has a balance set (null if none do).
+export function accountsTotal() {
+  const vals = accounts().map(accountBalance).filter((v) => v !== null);
+  return vals.length ? round2(vals.reduce((s, v) => s + v, 0)) : null;
+}

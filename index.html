@@ -190,6 +190,11 @@
       <p class="ro-words" id="inc-words">Zero</p>
     </div>
 
+    <div class="cat-block" id="inc-acct-block" hidden>
+      <div class="cb-head"><span class="label">Deposited into</span><span class="cb-sel" id="inc-acct-label"></span></div>
+      <div class="cat-row" id="inc-accts"></div>
+    </div>
+
     <div class="pad-zone">
       <div class="keypad" data-pad="inc">
         <button class="key" data-key="1">1</button><button class="key" data-key="2">2</button><button class="key" data-key="3">3</button>
@@ -220,6 +225,9 @@
       <input type="text" class="field" id="acct-name" placeholder="e.g. InstaPay, Cash, CIB card, Vodafone Cash" maxlength="20" autocomplete="off" />
       <label class="label" for="acct-purpose">Purpose</label>
       <input type="text" class="field" id="acct-purpose" placeholder="e.g. Daily spending, bills, online shopping" maxlength="60" autocomplete="off" />
+      <label class="label" for="acct-balance">Current balance</label>
+      <div class="money-field"><input type="text" class="field" id="acct-balance" inputmode="decimal" placeholder="e.g. 20000 — leave empty to not track" autocomplete="off" /><span class="mf-cur" data-cur>LE</span></div>
+      <p class="field-hint" id="acct-balance-hint">What's in this account right now. Spendings paid from it and income deposited into it update it automatically.</p>
       <span class="label">Icon</span>
       <div class="emoji-grid acct-icons" id="acct-icons"></div>
       <button class="toggle-row" id="acct-default" role="switch" aria-checked="false">

@@ -1,6 +1,6 @@
 import { $ } from "../dom.js";
-import { state, accounts, accountById } from "../state.js";
-import { uid } from "../utils/format.js";
+import { state, accounts, accountById, accountBalance } from "../state.js";
+import { uid, round2 } from "../utils/format.js";
 import { ACCT_ICONS, icon } from "../icons.js";
 
 const ACCT_COLORS = ["#2f7d6d", "#cd704f", "#4a6fa5", "#b08a3e", "#8a5a83", "#3d6b4c", "#a3543b", "#6b7f99"];
@@ -22,6 +22,8 @@ export function openAccountSheet(id = null) {
   makeDefault = a ? state.defaultAccount === a.id : accounts().length === 0;
   $("#acct-name").value = a ? a.name : "";
   $("#acct-purpose").value = a ? a.purpose || "" : "";
+  const bal = a ? accountBalance(a) : null;
+  $("#acct-balance").value = bal === null ? "" : String(bal);
   $("#acct-title").textContent = a ? "Edit Account" : "New Account";
   $("#acct-save-label").textContent = a ? "Save Changes" : "Create Account";
   const del = $("#btn-del-acct");
@@ -61,6 +63,11 @@ function save() {
     toast("An account with that name already exists");
     return;
   }
+  const rawBal = $("#acct-balance").value.replace(/[,\s]/g, "");
+  if (rawBal && !Number.isFinite(Number(rawBal))) {
+    toast("Balance should be a number");
+    return;
+  }
   let acct;
   if (editingId) {
     acct = accountById(editingId);
@@ -68,6 +75,12 @@ function save() {
   } else {
     acct = { id: uid(), name, purpose, icon: pickedIcon, color: colorFor() };
     list.push(acct);
+  }
+  // Re-anchor the balance only when the typed number changed.
+  if (!rawBal) { delete acct.opening; delete acct.openingTs; }
+  else {
+    const typed = round2(Number(rawBal));
+    if (typed !== accountBalance(acct)) { acct.opening = typed; acct.openingTs = Date.now(); }
   }
   if (makeDefault) state.defaultAccount = acct.id;
   else if (state.defaultAccount === acct.id) state.defaultAccount = null;
