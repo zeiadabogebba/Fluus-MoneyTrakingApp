@@ -595,7 +595,7 @@ html[data-theme="dark"] .tx-emoji { color: var(--c); }
 .tx-meta { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 13px; line-height: 18px; color: var(--on-variant); white-space: nowrap; min-width: 0; }
 .tx-meta .sep { color: var(--outline-v); }
 html[data-theme="dark"] .tx-meta .sep { color: var(--outline); }
-.tx-tag { padding: 0 6px; border-radius: var(--r-lg); background: var(--container); color: var(--secondary); font-size: 10px; line-height: 16px; font-weight: 600; letter-spacing: 0.06em; overflow: hidden; text-overflow: ellipsis; }
+.tx-tag { padding: 1px 6px; border-radius: var(--r-lg); background: var(--container); color: var(--secondary); font-size: 10px; line-height: 14px; font-weight: 600; letter-spacing: 0.06em; overflow: hidden; text-overflow: ellipsis; }
 .tx-r { text-align: right; flex: 0 0 auto; white-space: nowrap; }
 .tx-amt { color: var(--primary); }
 html[data-theme="dark"] .tx-amt { color: var(--accent); }
