@@ -12,9 +12,9 @@ export function resetRemainingAnimation() {
   lastShownRemaining = null;
 }
 
-function animateNumber(el, from, to, suffixHTML) {
+function animateNumber(el, from, to) {
   if (from === null || from === to || matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    el.innerHTML = esc(fmt(to)) + suffixHTML;
+    el.textContent = fmt(to);
     return;
   }
   const dur = 750;
@@ -22,20 +22,20 @@ function animateNumber(el, from, to, suffixHTML) {
   const ease = (x) => 1 - Math.pow(1 - x, 3);
   function frame(now) {
     const p = Math.min(1, (now - t0) / dur);
-    el.innerHTML = esc(fmt(from + (to - from) * ease(p))) + suffixHTML;
+    el.textContent = fmt(from + (to - from) * ease(p));
     if (p < 1) requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
 }
 
-const PACE_LABEL = {
-  under: { t: "On Track", s: "Optimal zone", c: "c-secondary" },
-  on: { t: "On Pace", s: "Right on plan", c: "c-tertiary" },
-  over: { t: "Over Pace", s: "Slow down", c: "c-primary" },
-  overspent: { t: "Overspent", s: "Past the cap", c: "c-error" },
-  closed: { t: "Closed", s: "Period wrapped", c: "c-secondary" },
-  future: { t: "Upcoming", s: "Not started", c: "c-tertiary" },
-  none: { t: "No cap", s: "Set a balance", c: "c-tertiary" },
+const PACE = {
+  under: { t: "On Track", cls: "ok" },
+  on: { t: "On Pace", cls: "ok" },
+  over: { t: "Over Pace", cls: "warn" },
+  overspent: { t: "Overspent", cls: "bad" },
+  closed: { t: "Closed", cls: "ok" },
+  future: { t: "Upcoming", cls: "ok" },
+  none: { t: "No cap set", cls: "warn" },
 };
 
 export function renderHero() {
@@ -66,94 +66,71 @@ export function renderHero() {
   }
 
   hero.className = "card hero";
-  const pencil = icon("pen");
 
-  // Headline number + cap
-  let label, numVal, numCls = "";
-  if (!st.hasStart) {
-    label = "Sec.01 // Spent so far";
-    numVal = spent;
-  } else {
-    label = isCurrent ? "Sec.01 // Remaining budget" : st.isFuture ? "Sec.01 // Planned budget" : "Sec.01 // Ended with";
-    numVal = rem;
-    if (rem < 0) numCls = " is-low";
-  }
-  const capHTML = st.hasStart
-    ? `<button class="cap" data-act="edit-balance" aria-label="Edit starting balance">
-         <span class="label">Ceiling cap ${pencil}</span>
-         <span class="cap-val">${esc(fmt(m.start))} ${cur}</span>
-       </button>`
-    : `<button class="cap" data-act="edit-balance"><span class="label">Ceiling cap ${pencil}</span><span class="cap-val">—</span></button>`;
+  const label = !st.hasStart ? "Spent so far" : isCurrent ? "Remaining Budget" : st.isFuture ? "Planned Budget" : "Ended With";
+  const numVal = st.hasStart ? rem : spent;
 
-  // Segmented gauge: spent vs what's left
-  let gaugeHTML = "";
+  let track = "";
   if (st.hasStart && m.start > 0) {
-    const spentPct = Math.max(0, Math.min(100, (spent / m.start) * 100));
-    const leftPct = 100 - spentPct;
+    const pct = Math.round((spent / m.start) * 100);
     if (rem < 0) {
-      gaugeHTML = `
-        <div class="gauge" role="img" aria-label="Overspent by ${esc(fmt(-rem))} ${cur}"><i class="g-seg g-over" style="width:100%"></i></div>
-        <div class="gauge-legend">
-          <span class="gl"><span class="dot dot-over"></span>Over by <b>${esc(fmt(-rem))} ${cur}</b></span>
-          <span class="gl">Logged <b>${Math.round((spent / m.start) * 100)}%</b></span>
+      track = `
+        <div class="track-wrap">
+          <div class="track"><i class="t-over"></i></div>
+          <div class="track-legend"><span>${pct}% allocated (${esc(fmt(spent))} ${cur} spent)</span><span class="c-error">${esc(fmt(-rem))} ${cur} over</span></div>
         </div>`;
     } else {
-      gaugeHTML = `
-        <div class="gauge" role="img" aria-label="${Math.round(spentPct)}% spent, ${Math.round(leftPct)}% left">
-          ${spentPct > 0 ? `<i class="g-seg g-spent" style="width:${spentPct}%"></i>` : ""}
-          ${leftPct > 0 ? `<i class="g-seg g-left" style="width:${leftPct}%"></i>` : ""}
-        </div>
-        <div class="gauge-legend">
-          <span class="gl"><span class="dot dot-spent"></span>Logged: <b>${esc(fmt(spent))} ${cur} (${Math.round(spentPct)}%)</b></span>
-          <span class="gl good"><span class="dot dot-left"></span>Safe: <b>${Math.round(leftPct)}%</b></span>
+      const w = Math.max(0, Math.min(100, (spent / m.start) * 100));
+      track = `
+        <div class="track-wrap">
+          <div class="track" role="img" aria-label="${pct}% of the budget spent">${w > 0 ? `<i class="t-spent" style="width:${w}%"></i>` : ""}<i class="t-left"></i></div>
+          <div class="track-legend"><span>${pct}% allocated (${esc(fmt(spent))} ${cur} spent)</span><span class="tl-r">${100 - pct}% remaining</span></div>
         </div>`;
     }
   }
 
-  // Daily safe spend + run-rate strips (live period only)
-  let stripsHTML = "";
+  let pills = "";
   if (isCurrent && st.hasStart) {
-    const safe = rem < 0
-      ? `<div class="strip-h c-error">${icon("alert")}Overspent</div>
-         <div class="strip-v c-error">${esc(fmt(-rem))}<small>${cur} over</small></div>`
-      : `<div class="strip-h c-tertiary">${icon("sun")}Daily safe spend</div>
-         <div class="strip-v">${esc(fmt(st.safeToday))}<small>${cur}/day</small></div>`;
+    const allowance = rem < 0
+      ? `<div class="pill bad">${icon("alert")}<div class="pill-txt"><span class="label">Daily Allowance</span><b>Nothing left — ${esc(fmt(-rem))} ${cur} over</b></div></div>`
+      : `<div class="pill"><span class="pill-emoji">☀️</span><div class="pill-txt"><span class="label">Daily Allowance</span><b>${esc(fmt(st.safeToday))} ${cur} safe spend</b></div></div>`;
     const diff = st.spent - st.idealSpent;
     let run;
-    if (st.pace === "under") run = `<div class="strip-h c-secondary">${icon("check")}Run rate pace</div><div class="strip-v c-secondary">${esc(fmt(-diff))} ${cur}<small>under</small></div>`;
-    else if (st.pace === "on") run = `<div class="strip-h c-tertiary">${icon("scale")}Run rate pace</div><div class="strip-v c-tertiary">On pace<small>±5%</small></div>`;
-    else run = `<div class="strip-h c-primary">${icon("trend-up")}Run rate pace</div><div class="strip-v c-primary">${esc(fmt(diff))} ${cur}<small>over</small></div>`;
-    stripsHTML = `<div class="strips"><div>${safe}</div><div>${run}</div></div>`;
+    if (st.pace === "under") run = `<div class="pill good">${icon("check")}<div class="pill-txt"><span class="label">Run Rate Pace</span><b>${esc(fmt(-diff))} ${cur} under pace</b></div></div>`;
+    else if (st.pace === "on") run = `<div class="pill good">${icon("scale")}<div class="pill-txt"><span class="label">Run Rate Pace</span><b>Right on pace</b></div></div>`;
+    else run = `<div class="pill warn">${icon("trend-up")}<div class="pill-txt"><span class="label">Run Rate Pace</span><b>${esc(fmt(diff))} ${cur} over pace</b></div></div>`;
+    pills = `<div class="pills">${allowance}${run}</div>`;
   } else if (!st.hasStart) {
-    stripsHTML = `<button class="set-link" data-act="edit-balance">Set a starting balance to track what's left →</button>`;
+    pills = `<button class="set-link" data-act="edit-balance">Set a starting balance to track what's left →</button>`;
   }
 
   hero.innerHTML = `
     <div class="hero-top">
       <div>
         <span class="label">${label}</span>
-        <div class="hero-num${numCls}" id="r-remaining">${esc(fmt(numVal))}<span class="h-cur">${cur}</span></div>
+        <div class="hero-num${st.hasStart && rem < 0 ? " is-low" : ""}"><span class="t-display" id="r-remaining">${esc(fmt(numVal))}</span><span class="cur">${cur}</span></div>
       </div>
-      ${capHTML}
+      <button class="cap" data-act="edit-balance" aria-label="Edit starting balance">
+        <span class="label">Cap</span>
+        <span class="cap-val">${st.hasStart ? `${esc(fmt(m.start))} ${cur}` : "Set"}${icon("edit")}</span>
+      </button>
     </div>
-    ${gaugeHTML}
-    ${stripsHTML}`;
+    ${track}
+    ${pills}`;
 
-  const el = $("#r-remaining");
   if (st.hasStart) {
-    animateNumber(el, lastShownRemaining, rem, `<span class="h-cur">${cur}</span>`);
+    animateNumber($("#r-remaining"), lastShownRemaining, rem);
     lastShownRemaining = rem;
   }
 
-  // Summary tiles
-  const p = PACE_LABEL[st.pace];
+  const p = PACE[st.pace];
   tiles.innerHTML = `
-    <div class="tile"><span class="label">Start budget</span>
-      <div><div class="tile-v">${st.hasStart ? esc(fmt(m.start)) : "—"}</div><div class="tile-s">${cur} allocated</div></div></div>
-    <div class="tile"><span class="label">Total logged</span>
-      <div><div class="tile-v c-primary">${esc(fmt(spent))}</div><div class="tile-s">${m.tx.length} spending${m.tx.length === 1 ? "" : "s"}</div></div></div>
-    <div class="tile"><span class="label">Pace status</span>
-      <div><div class="tile-status ${p.c}"><span class="dot" style="background:currentColor;width:6px;height:6px"></span>${p.t}</div><div class="tile-s">${p.s}</div></div></div>`;
+    <div class="card tile"><span class="label">Start Budget</span>
+      <span class="tile-v">${st.hasStart ? esc(fmt(m.start)) : "—"} <span class="label">${cur}</span></span></div>
+    <div class="card tile"><span class="label">Total Logged</span>
+      <span class="tile-v">${esc(fmt(spent))} <span class="label">${cur}</span></span></div>
+    <div class="card tile"><span class="label">Pace Status</span>
+      <div class="tile-status ${p.cls}"><span class="dot"></span>${p.t}</div></div>`;
 
   if (isCurrent && rem !== null) document.title = `Fluus · ${fmt(rem)} ${state.currency} left`;
   else document.title = "Fluus · فلوس";

@@ -1,7 +1,6 @@
 import { $ } from "../dom.js";
 
 const TABS = ["overview", "history", "analytics"];
-const TITLES = { overview: "Overview", history: "History", analytics: "Analytics" };
 const desktop = matchMedia("(min-width: 1080px)");
 
 export let activeTab = "overview";
@@ -16,7 +15,6 @@ export function showTab(name, { scroll = true } = {}) {
     if (b.dataset.tab === name) b.setAttribute("aria-current", "page");
     else b.removeAttribute("aria-current");
   });
-  $("#crumb").textContent = `// ${TITLES[name]}`;
   if (!scroll) return;
   if (desktop.matches) $(`#view-${name}`).scrollIntoView({ behavior: "smooth", block: "start" });
   else window.scrollTo(0, 0);

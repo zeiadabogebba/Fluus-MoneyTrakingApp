@@ -17,6 +17,7 @@ import { openBalanceSheet } from "./features/balanceSheet.js";
 import { openCatSheet, pickIcon } from "./features/categorySheet.js";
 import { exportBackup } from "./features/settings.js";
 import { showTab } from "./ui/tabs.js";
+import { setChartMode, renderInsights } from "./render/insights.js";
 
 function goToMonth(ym) {
   setViewYM(ym);
@@ -29,8 +30,14 @@ $("#m-prev").addEventListener("click", () => goToMonth(shiftYM(viewYM, -1)));
 $("#m-next").addEventListener("click", () => goToMonth(shiftYM(viewYM, +1)));
 
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-key],[data-qamt],[data-act],[data-chip-cat],[data-pick-cat],[data-tx],[data-filter],[data-leg],[data-bar-day],[data-icon-pick],[data-tab]");
+  const t = e.target.closest("[data-key],[data-qamt],[data-act],[data-chip-cat],[data-pick-cat],[data-tx],[data-filter],[data-leg],[data-bar-day],[data-icon-pick],[data-tab],[data-chart-mode]");
   if (!t) return;
+
+  if (t.dataset.chartMode) {
+    setChartMode(t.dataset.chartMode);
+    renderInsights();
+    return;
+  }
 
   if (t.dataset.tab) {
     showTab(t.dataset.tab);

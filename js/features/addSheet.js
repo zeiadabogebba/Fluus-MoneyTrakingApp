@@ -37,15 +37,15 @@ export function openAddSheet(opts = {}) {
     const d = new Date(tx.ts);
     $("#edit-date").value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     $("#edit-extras").hidden = false;
-    $("#add-title").textContent = "Edit spending";
-    $("#btn-save-label").textContent = "Save changes";
+    $("#add-title").textContent = "Edit Expense";
+    $("#btn-save-label").textContent = "Save Changes";
   } else if (!preserve) {
     editingTxId = null;
     pads.add = "";
     $("#add-note").value = "";
     $("#edit-extras").hidden = true;
-    $("#add-title").textContent = "Add spending";
-    $("#btn-save-label").textContent = "Confirm spending";
+    $("#add-title").textContent = "Log Expense";
+    $("#btn-save-label").textContent = "Confirm Expense";
     if (catName) {
       const c = state.categories.find((c) => c.name === catName);
       selectedCat = c ? { name: c.name, icon: c.icon, color: c.color } : null;
@@ -72,7 +72,7 @@ function renderAddCats() {
   for (const c of state.categories) {
     html += catChipHTML(c, selectedCat && selectedCat.name === c.name);
   }
-  html += `<button class="cchip cchip-new" data-act="new-cat"><span class="cc-ic">${icon("plus")}</span> new</button>`;
+  html += `<button class="cchip cchip-new" data-act="new-cat">${icon("plus")}<span>New</span></button>`;
   row.innerHTML = html;
   const lbl = $("#add-cat-label");
   lbl.textContent = selectedCat ? selectedCat.name : "pick one";
@@ -81,7 +81,7 @@ function renderAddCats() {
 
 const catChipHTML = (c, active) =>
   `<button class="cchip${active ? " active" : ""}" style="--c:${c.color}" data-pick-cat="${esc(c.name)}" data-icon="${esc(c.icon)}" data-color="${c.color}">
-     <span class="cc-ic">${icon(c.icon)}</span><span>${esc(c.name)}</span>
+     ${icon(c.icon)}<span>${esc(c.name)}</span>
    </button>`;
 
 function updateAfterLine() {
@@ -96,18 +96,46 @@ function updateAfterLine() {
     if (old) base = round2(base + old.amt);
   }
   const after = round2(base - padValue("add"));
-  el.innerHTML = `${esc(fmt(after))}<small>${esc(state.currency)}</small>`;
-  el.classList.toggle("neg", after < 0);
+  el.textContent = fmt(after);
+  well.classList.toggle("neg", after < 0);
 }
 
 function updateSaveState() {
   const v = padValue("add");
   $("#btn-save").disabled = !(v > 0 && selectedCat);
-  $("#btn-save-amt").textContent = v > 0 ? `${fmt(v)} ${state.currency} →` : "";
+  $("#btn-save-amt").textContent = v > 0 ? `${fmt(v)} ${state.currency}` : "";
+}
+
+const ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+const TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+function below1000(n) {
+  const h = Math.floor(n / 100), r = n % 100;
+  const tail = r < 20 ? ONES[r] : TENS[Math.floor(r / 10)] + (r % 10 ? "-" + ONES[r % 10] : "");
+  if (!h) return tail;
+  return `${ONES[h]} hundred${r ? " and " + tail : ""}`;
+}
+function intWords(n) {
+  if (n === 0) return "zero";
+  const parts = [];
+  for (const [size, name] of [[1e6, "million"], [1e3, "thousand"], [1, ""]]) {
+    const q = Math.floor(n / size);
+    n %= size;
+    if (q) parts.push(below1000(q) + (name ? " " + name : ""));
+  }
+  return parts.join(" ");
+}
+// "One hundred and forty-five Egyptian Pounds"
+export function amountInWords(v, currency) {
+  const unit = /^(le|egp|e£|ج\.?م)$/i.test(currency.trim()) ? "Egyptian Pounds" : currency;
+  const int = Math.floor(v);
+  const dec = Math.round((v - int) * 100);
+  const w = intWords(int) + (dec ? ` and ${dec}/100` : "");
+  return `${w[0].toUpperCase()}${w.slice(1)} ${unit}`;
 }
 
 registerPad("add", () => {
   $("#amount-val").textContent = fmtBuffer(pads.add);
+  $("#amount-words").textContent = amountInWords(padValue("add"), state.currency);
   updateAfterLine();
   updateSaveState();
 });

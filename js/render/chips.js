@@ -20,15 +20,15 @@ export function renderChips() {
   const manageBtn = $("#btn-manage-cats");
   if (state.categories.length === 0) manageCats = false;
   manageBtn.hidden = state.categories.length === 0;
-  manageBtn.textContent = manageCats ? "done" : "manage";
+  manageBtn.textContent = manageCats ? "Done" : "Manage";
   manageBtn.classList.toggle("active", manageCats);
 
   if (state.categories.length === 0) {
     $("#chips").innerHTML = `
-      <button class="chip chip-new chip-wide" data-act="new-cat-home">
-        <span class="chip-emoji">${icon("plus")}</span>
+      <button class="card chip chip-new chip-wide" data-act="new-cat-home">
+        <span class="chip-l"><span class="chip-emoji">${icon("plus")}</span>
         <span class="chip-mid"><span class="chip-name">Create your first category</span>
-        <span class="chip-amt">tap to log quickly after</span></span>
+        <span class="chip-amt">then tap it to log quickly</span></span></span>
       </button>`;
     return;
   }
@@ -38,22 +38,24 @@ export function renderChips() {
     state.categories
       .map(
         (c, i) => `
-      <button class="chip${manageCats ? " managing" : ""}" style="--c:${c.color}; animation-delay:${Math.min(i * 30, 240)}ms" data-chip-cat="${esc(c.name)}" aria-label="${manageCats ? `Remove ${esc(c.name)}` : `Log ${esc(c.name)}`}">
+      <button class="card chip${manageCats ? " managing" : ""}" style="--c:${c.color}; animation-delay:${Math.min(i * 30, 240)}ms" data-chip-cat="${esc(c.name)}" aria-label="${manageCats ? `Remove ${esc(c.name)}` : `Log ${esc(c.name)}`}">
         ${manageCats ? `<span class="chip-x">${icon("x")}</span>` : ""}
-        <span class="chip-emoji">${icon(c.icon)}</span>
-        <span class="chip-mid">
-          <span class="chip-name">${esc(c.name)}</span>
-          <span class="chip-amt">${totals[c.name] ? esc(fmt(totals[c.name])) + " " + cur : "0 " + cur}</span>
+        <span class="chip-l">
+          <span class="chip-emoji">${icon(c.icon)}</span>
+          <span class="chip-mid">
+            <span class="chip-name">${esc(c.name)}</span>
+            <span class="chip-amt">${esc(fmt(totals[c.name] || 0))} ${cur}</span>
+          </span>
         </span>
-        <span class="chip-plus">${icon("plus")}</span>
+        ${icon("plus", "chip-plus")}
       </button>`
       )
       .join("") +
     (manageCats
       ? ""
       : `<button class="chip chip-new" data-act="new-cat-home">
-          <span class="chip-emoji">${icon("plus")}</span>
-          <span class="chip-mid"><span class="chip-name">New slot</span><span class="chip-amt">category</span></span>
+          <span class="chip-l"><span class="chip-emoji">${icon("plus")}</span>
+          <span class="chip-mid"><span class="chip-name">New slot</span><span class="chip-amt">category</span></span></span>
         </button>`);
 }
 

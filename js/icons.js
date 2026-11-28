@@ -1,5 +1,22 @@
-export const PALETTE = ["#e26f54", "#45dfa4", "#f9bd22", "#7cc4ff", "#ff9b7c", "#c9a7ff", "#68fcbf", "#ffb4a3", "#d4e157", "#94a3b8"];
+export const PALETTE = ["#cd704f", "#546252", "#1b2421", "#57605d", "#b08a3e", "#6b7f99", "#8a5a83", "#3f7a6a", "#a3543b", "#737876"];
 
+// Category icon ids (stored in user data) — kept stable for backwards compatibility.
 export const ICONS = ["cookie", "sparkles", "utensils", "car", "coffee", "zap", "cart", "cup-soda", "pizza", "cigarette", "fuel", "gamepad", "film", "gift", "pill", "dumbbell", "shirt", "scissors", "smartphone", "laptop", "grad-cap", "home", "cat", "plane", "receipt", "banknote", "gem", "wallet"];
 
-export const icon = (id, cls = "") => `<svg class="ic${cls ? " " + cls : ""}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+// id -> Material Symbols Outlined ligature
+const MS = {
+  cookie: "cookie", sparkles: "auto_awesome", utensils: "restaurant", car: "local_taxi", coffee: "local_cafe",
+  zap: "bolt", cart: "shopping_cart", "cup-soda": "local_drink", pizza: "local_pizza", cigarette: "smoking_rooms",
+  fuel: "local_gas_station", gamepad: "sports_esports", film: "movie", gift: "redeem", pill: "medication",
+  dumbbell: "fitness_center", shirt: "checkroom", scissors: "content_cut", smartphone: "smartphone", laptop: "laptop",
+  "grad-cap": "school", home: "home", cat: "pets", plane: "flight", receipt: "receipt_long", banknote: "payments",
+  gem: "diamond", wallet: "account_balance_wallet",
+  // UI
+  plus: "add", x: "close", sun: "wb_sunny", alert: "warning", "trend-up": "trending_up", "trend-down": "trending_down",
+  scale: "balance", sprout: "eco", search: "search", tag: "sell", "chev-l": "chevron_left", "chev-r": "chevron_right",
+  "arrow-r": "arrow_forward", check: "verified", user: "person", chart: "bar_chart", pie: "pie_chart", pen: "edit_note",
+  backspace: "backspace", download: "file_download", upload: "upload", thumb: "thumb_up", more: "more_horiz",
+  ledger: "history_edu", edit: "edit",
+};
+
+export const icon = (id, cls = "") => `<span class="ms${cls ? " " + cls : ""}" aria-hidden="true">${MS[id] || id}</span>`;

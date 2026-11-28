@@ -5,7 +5,7 @@ const THEME_KEY = "fluus-theme";
 export function applyTheme(t) {
   document.documentElement.dataset.theme = t;
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", t === "light" ? "#f5f4ef" : "#0f1419");
+  if (meta) meta.setAttribute("content", t === "light" ? "#fbf9f4" : "#0a0f14");
 }
 
 applyTheme(document.documentElement.dataset.theme || "dark");

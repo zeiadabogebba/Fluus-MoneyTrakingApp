@@ -5,7 +5,7 @@ import { currentPeriodYM, ymParts, monthLabel } from "../utils/dates.js";
 import { periodStats } from "../utils/period.js";
 import { renderHero } from "./hero.js";
 import { renderChips } from "./chips.js";
-import { renderLatest, renderHorizon } from "./overview.js";
+import { renderLatest } from "./overview.js";
 import { renderInsights } from "./insights.js";
 import { renderFilters, renderHistory } from "./history.js";
 
@@ -20,17 +20,18 @@ export function renderMonthNav() {
     $("#month-name").textContent = monthLabel(viewYM);
   }
   const cp = currentPeriodYM();
-  const pill = $("#month-sub");
+  const label = $("#month-sub");
+  const pill = label.parentElement;
   if (viewYM === cp) {
     const { daysLeft } = periodStats(viewYM);
-    pill.textContent = daysLeft === 1 ? "Last day" : `${daysLeft} days left`;
-    pill.className = "rb-pill is-live";
+    label.textContent = daysLeft === 1 ? "Last day" : `${daysLeft} Days Left`;
+    pill.className = "days-pill";
   } else if (viewYM > cp) {
-    pill.textContent = "Upcoming";
-    pill.className = "rb-pill is-future";
+    label.textContent = "Upcoming";
+    pill.className = "days-pill";
   } else {
-    pill.textContent = "Closed";
-    pill.className = "rb-pill is-past";
+    label.textContent = "Closed";
+    pill.className = "days-pill is-past";
   }
 }
 
@@ -49,7 +50,6 @@ export function renderAll() {
   renderHero();
   renderChips();
   renderLatest();
-  renderHorizon();
   renderInsights();
   renderFilters();
   renderHistory();
