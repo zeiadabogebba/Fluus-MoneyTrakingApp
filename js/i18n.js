@@ -87,7 +87,7 @@ const D = {
     "add.cat": "El Fe2a", "add.pick": "e5tar wa7da", "add.paidFrom": "Dafa3t mnein", "add.none": "mafeesh", "add.defaultTag": " · asasy",
     "add.notePh": "Molaz7a — mesal: 2 latte ma3 el shabab", "add.confirm": "Akked el Masrouf", "add.deletedAcct": "7esab etmasa7",
     "add.moved": ({ m }) => `Etna2al l ${m}`, "add.added": ({ c, a }) => `${c} — etdaf ${a}`, "add.addedLeft": ({ a, r }) => `Etdaf ${a} · fadel ${r}`,
-    "add.deleted": "Etmasa7 el masrouf",
+    "add.deleted": "Etmasa7 el masrouf", "add.date": "Tare5 el masrouf", "add.time": "Wa2t el masrouf",
 
     // shared
     "c.delete": "Emsa7", "c.sure": "Akeed?", "c.sureTap": "Akeed? Dous tany", "c.save": "E7faz", "c.new": "Gedid", "c.undo": "RAGGA3", "c.close": "2efel",
@@ -226,7 +226,7 @@ const D = {
     "add.cat": "الفئة", "add.pick": "اختار واحدة", "add.paidFrom": "دفعت منين", "add.none": "مفيش", "add.defaultTag": " · الأساسي",
     "add.notePh": "ملاحظة — مثلاً: 2 لاتيه مع الشباب", "add.confirm": "أكّد المصروف", "add.deletedAcct": "حساب اتمسح",
     "add.moved": ({ m }) => `اتنقل لـ${m}`, "add.added": ({ c, a }) => `${c} — اتضاف ${a}`, "add.addedLeft": ({ a, r }) => `اتضاف ${a} · فاضل ${r}`,
-    "add.deleted": "اتمسح المصروف",
+    "add.deleted": "اتمسح المصروف", "add.date": "تاريخ المصروف", "add.time": "وقت المصروف",
 
     "c.delete": "امسح", "c.sure": "متأكد؟", "c.sureTap": "متأكد؟ دوس تاني", "c.save": "احفظ", "c.new": "جديد", "c.undo": "رجّع", "c.close": "اقفل",
     "c.zero": "صفر جنيه",

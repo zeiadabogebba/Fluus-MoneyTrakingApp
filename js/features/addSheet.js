@@ -41,6 +41,7 @@ export function openAddSheet(opts = {}) {
     $("#add-note").value = tx.note || "";
     const d = new Date(tx.ts);
     $("#edit-date").value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    $("#edit-time").value = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
     $("#edit-extras").hidden = false;
     $("#add-title").textContent = tr("add.edit");
     $("#btn-save-label").textContent = tr("c.save");
@@ -169,10 +170,12 @@ function saveTx() {
     if (selectedAcct) { tx.acct = selectedAcct.id; tx.acctName = selectedAcct.name; }
     else { delete tx.acct; delete tx.acctName; }
     const dateVal = $("#edit-date").value;
-    if (dateVal) {
-      const [y, mo, d] = dateVal.split("-").map(Number);
+    const timeVal = $("#edit-time").value;
+    if (dateVal || timeVal) {
       const old = new Date(tx.ts);
-      const nd = new Date(y, mo - 1, d, old.getHours(), old.getMinutes());
+      const [y, mo, d] = dateVal ? dateVal.split("-").map(Number) : [old.getFullYear(), old.getMonth() + 1, old.getDate()];
+      const [hh, mm] = timeVal ? timeVal.split(":").map(Number) : [old.getHours(), old.getMinutes()];
+      const nd = new Date(y, mo - 1, d, hh, mm);
       tx.ts = nd.getTime();
       const newYM = ymKey(nd);
       if (newYM !== viewYM) {

@@ -930,6 +930,8 @@ html[data-theme="dark"] .cchip.active .ms { color: var(--on-primary); }
 .field::placeholder { color: color-mix(in srgb, var(--on-variant) 60%, transparent); }
 .field:focus { outline: none; border-color: var(--primary); }
 .edit-extras { display: flex; gap: 8px; }
+.edit-extras #edit-date { flex: 1.4; min-width: 0; }
+.edit-extras #edit-time { flex: 1; min-width: 0; }
 
 .pad-zone { padding: 8px var(--margin) 12px; background: var(--low); }
 .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
