@@ -7,6 +7,7 @@ import { toast } from "../ui/toast.js";
 import { openSheet, closeSheets } from "../ui/sheets.js";
 import { renderAll } from "../render/shell.js";
 import { openAddSheet, selectCategory } from "./addSheet.js";
+import { t as tr } from "../i18n.js";
 
 let catSheetReturnsToAdd = false;
 let pickedIcon = null;
@@ -39,7 +40,7 @@ function updateCatPreview() {
   const pv = $("#cat-preview");
   pv.style.setProperty("--c", color);
   pv.querySelector(".cp-emoji").innerHTML = icon(pickedIcon || "tag");
-  pv.querySelector(".cp-name").textContent = name || "fe2a gedida";
+  pv.querySelector(".cp-name").textContent = name || tr("cat.preview");
   $("#btn-save-cat").disabled = !(name && pickedIcon);
 }
 
@@ -47,7 +48,7 @@ function saveCat() {
   const name = $("#cat-name").value.trim();
   if (!name || !pickedIcon) return;
   if (state.categories.some((c) => c.name.toLowerCase() === name.toLowerCase())) {
-    toast("El fe2a di mawgouda 5alas");
+    toast(tr("cat.exists"));
     return;
   }
   const cat = { id: uid(), name, icon: pickedIcon, color: PALETTE[state.categories.length % PALETTE.length] };
@@ -60,7 +61,7 @@ function saveCat() {
     closeSheets();
   }
   renderAll();
-  toast(`Et3amalet ${cat.name}!`);
+  toast(tr("cat.created", { n: cat.name }));
 }
 
 $("#cat-name").addEventListener("input", updateCatPreview);

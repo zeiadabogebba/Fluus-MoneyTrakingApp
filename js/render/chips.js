@@ -5,6 +5,7 @@ import { esc, fmt } from "../utils/format.js";
 import { icon } from "../icons.js";
 import { persist } from "../persist.js";
 import { toast } from "../ui/toast.js";
+import { t as tr } from "../i18n.js";
 
 export let manageCats = false;
 
@@ -20,15 +21,15 @@ export function renderChips() {
   const manageBtn = $("#btn-manage-cats");
   if (state.categories.length === 0) manageCats = false;
   manageBtn.hidden = state.categories.length === 0;
-  manageBtn.textContent = manageCats ? "5alas" : "Ta3deel";
+  manageBtn.textContent = tr(manageCats ? "vault.done" : "vault.manage");
   manageBtn.classList.toggle("active", manageCats);
 
   if (state.categories.length === 0) {
     $("#chips").innerHTML = `
       <button class="card chip chip-new chip-wide" data-act="new-cat-home">
         <span class="chip-l"><span class="chip-emoji">${icon("plus")}</span>
-        <span class="chip-mid"><span class="chip-name">E3mel awel fe2a</span>
-        <span class="chip-amt">w dous 3aleha tsaggel be sor3a</span></span></span>
+        <span class="chip-mid"><span class="chip-name">${tr("vault.first")}</span>
+        <span class="chip-amt">${tr("vault.firstSub")}</span></span></span>
       </button>`;
     return;
   }
@@ -38,7 +39,7 @@ export function renderChips() {
     state.categories
       .map(
         (c, i) => `
-      <button class="card chip${manageCats ? " managing" : ""}" style="--c:${c.color}; animation-delay:${Math.min(i * 30, 240)}ms" data-chip-cat="${esc(c.name)}" aria-label="${manageCats ? `Shil ${esc(c.name)}` : `Saggel ${esc(c.name)}`}">
+      <button class="card chip${manageCats ? " managing" : ""}" style="--c:${c.color}; animation-delay:${Math.min(i * 30, 240)}ms" data-chip-cat="${esc(c.name)}" aria-label="${manageCats ? tr("vault.remove", { n: esc(c.name) }) : tr("vault.log", { n: esc(c.name) })}">
         ${manageCats ? `<span class="chip-x">${icon("x")}</span>` : ""}
         <span class="chip-l">
           <span class="chip-emoji">${icon(c.icon)}</span>
@@ -55,7 +56,7 @@ export function renderChips() {
       ? ""
       : `<button class="chip chip-new" data-act="new-cat-home">
           <span class="chip-l"><span class="chip-emoji">${icon("plus")}</span>
-          <span class="chip-mid"><span class="chip-name">Gedid</span><span class="chip-amt">fe2a</span></span></span>
+          <span class="chip-mid"><span class="chip-name">${tr("vault.new")}</span><span class="chip-amt">${tr("vault.newSub")}</span></span></span>
         </button>`);
 }
 
@@ -65,8 +66,8 @@ export function removeCategory(name) {
   const [cat] = state.categories.splice(idx, 1);
   persist();
   renderChips();
-  toast(`Etshalet ${cat.name} — el masarif el adeema mawgouda`, {
-    action: "RAGGA3",
+  toast(tr("vault.removed", { n: cat.name }), {
+    action: tr("c.undo"),
     onAction() {
       state.categories.splice(Math.min(idx, state.categories.length), 0, cat);
       persist();

@@ -24,4 +24,10 @@ const MS = {
   chevron: "chevron_right",
 };
 
-export const icon = (id, cls = "") => `<span class="ms${cls ? " " + cls : ""}" aria-hidden="true">${MS[id] || id}</span>`;
+// Arrows/chevrons that should point the other way in right-to-left layouts
+const DIRECTIONAL = new Set(["arrow-r", "chevron", "chev-l", "chev-r"]);
+
+export const icon = (id, cls = "") => {
+  const c = ["ms", cls, DIRECTIONAL.has(id) ? "dir-icon" : ""].filter(Boolean).join(" ");
+  return `<span class="${c}" aria-hidden="true">${MS[id] || id}</span>`;
+};

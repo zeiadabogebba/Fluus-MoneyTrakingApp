@@ -6,6 +6,7 @@ import { renderAll } from "./render/shell.js";
 import { setFilterCat } from "./render/history.js";
 import { resetRemainingAnimation } from "./render/hero.js";
 import { resetManageMode } from "./render/chips.js";
+import { t as tr } from "./i18n.js";
 
 const SUPA = window.FLUUS_SUPABASE || {};
 const sb =
@@ -26,14 +27,14 @@ export function renderSyncUI() {
   if (!sb) {
     $("#sync-out").hidden = true;
     $("#sync-in").hidden = true;
-    note.textContent = "Zawed mafateeh Supabase fe config.js 3ashan el backup w el sync yeshta8alo.";
+    note.textContent = tr("sync.noKeys");
     return;
   }
   $("#sync-out").hidden = !!cloudUser;
   $("#sync-in").hidden = !cloudUser;
   note.textContent = cloudUser
-    ? `Da5el be ${cloudUser.email}`
-    : "Od5ol be code 3al email 3ashan te3mel backup w sync ben agheztak.";
+    ? tr("sync.signedInAs", { e: cloudUser.email })
+    : tr("sync.hint");
 }
 
 export function schedulePush() {
@@ -44,24 +45,24 @@ export function schedulePush() {
 
 async function cloudPush() {
   if (!sb || !cloudUser) return false;
-  setSyncMsg("Ba3mel sync…");
+  setSyncMsg(tr("sync.syncing"));
   const { error } = await sb
     .from("app_state")
     .upsert({ user_id: cloudUser.id, data: state, updated_at: new Date().toISOString() });
   if (error) {
-    setSyncMsg(navigator.onLine ? "El sync fesel — hay7awel tany ma3 awel ta8yeer" : "Mafeesh net — hay3mel sync lama yerga3");
+    setSyncMsg(navigator.onLine ? tr("sync.failed") : tr("sync.offline"));
   } else {
-    setSyncMsg("Et3amal sync dlwa2ty");
+    setSyncMsg(tr("sync.done"));
   }
   return !error;
 }
 
 async function cloudPull() {
   if (!sb || !cloudUser) return;
-  setSyncMsg("Ba3mel sync…");
+  setSyncMsg(tr("sync.syncing"));
   const { data, error } = await sb.from("app_state").select("data").eq("user_id", cloudUser.id).maybeSingle();
   if (error) {
-    setSyncMsg("Ma3rafnash nousal lel cloud — shaghaleen bel data el ma7aleya");
+    setSyncMsg(tr("sync.cloudErr"));
     return;
   }
   const remote = data && data.data;
@@ -72,7 +73,7 @@ async function cloudPull() {
     setFilterCat(null);
     resetRemainingAnimation();
     renderAll();
-    setSyncMsg("Tamam — gebna a5er nos5a mn el cloud");
+    setSyncMsg(tr("sync.loaded"));
   } else {
     cloudPush();
   }
@@ -96,17 +97,17 @@ if (sb) {
     if (!email) return;
     const btn = $("#btn-send-code");
     btn.disabled = true;
-    btn.textContent = "Bab3at…";
+    btn.textContent = tr("set.sending");
     const { error } = await sb.auth.signInWithOtp({ email });
     btn.disabled = false;
-    btn.textContent = "Ab3at code el do5ool";
+    btn.textContent = tr("set.sendCode");
     if (error) {
-      toast(`Ma3rafnash neb3at el code: ${error.message}`);
+      toast(tr("sync.codeErr", { m: error.message }));
       return;
     }
     $("#sync-code-row").hidden = false;
     $("#sync-code").focus();
-    toast("Ba3atna el code — shouf el email");
+    toast(tr("sync.codeSent"));
   });
 
   $("#btn-verify-code").addEventListener("click", async () => {
@@ -115,19 +116,19 @@ if (sb) {
     if (!email || !code) return;
     const { error } = await sb.auth.verifyOtp({ email, token: code, type: "email" });
     if (error) {
-      toast("El code da mesh shaghal — garrab tany");
+      toast(tr("sync.badCode"));
       return;
     }
     $("#sync-code-row").hidden = true;
     $("#sync-code").value = "";
-    toast("Da5alt — ba3mel sync");
+    toast(tr("sync.signedIn"));
   });
 
   $("#btn-signout").addEventListener("click", async () => {
     clearTimeout(pushTimer);
     const pushed = await cloudPush();
     if (!pushed) {
-      toast("Ma3rafnash ne3mel backup l a5er ta8yeerat — shouf el net w garrab tany");
+      toast(tr("sync.backupFail"));
       return;
     }
     await sb.auth.signOut();
@@ -138,7 +139,7 @@ if (sb) {
     resetManageMode();
     closeSheets();
     renderAll();
-    toast("5aragt — el gehaz da etmasa7. El data bta3tak amaan fel cloud.");
+    toast(tr("sync.signedOut"));
   });
 
   $("#btn-sync-now").addEventListener("click", () => cloudPull());

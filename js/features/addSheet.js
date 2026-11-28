@@ -9,6 +9,7 @@ import { toast } from "../ui/toast.js";
 import { openSheet, closeSheets } from "../ui/sheets.js";
 import { pads, padValue, renderPad, registerPad, fmtBuffer } from "../ui/keypad.js";
 import { renderAll } from "../render/shell.js";
+import { t as tr } from "../i18n.js";
 import { amountInWords } from "../utils/words.js";
 export { amountInWords };
 
@@ -36,20 +37,20 @@ export function openAddSheet(opts = {}) {
     editingTxId = tx.id;
     pads.add = String(tx.amt % 1 === 0 ? tx.amt : tx.amt.toFixed(2));
     selectedCat = { name: tx.name, icon: tx.icon, color: tx.color };
-    selectedAcct = tx.acct ? { id: tx.acct, name: accountById(tx.acct)?.name || tx.acctName || "7esab etmasa7" } : null;
+    selectedAcct = tx.acct ? { id: tx.acct, name: accountById(tx.acct)?.name || tx.acctName || tr("add.deletedAcct") } : null;
     $("#add-note").value = tx.note || "";
     const d = new Date(tx.ts);
     $("#edit-date").value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     $("#edit-extras").hidden = false;
-    $("#add-title").textContent = "3adel el Masrouf";
-    $("#btn-save-label").textContent = "E7faz";
+    $("#add-title").textContent = tr("add.edit");
+    $("#btn-save-label").textContent = tr("c.save");
   } else if (!preserve) {
     editingTxId = null;
     pads.add = "";
     $("#add-note").value = "";
     $("#edit-extras").hidden = true;
-    $("#add-title").textContent = "Saggel Masrouf";
-    $("#btn-save-label").textContent = "Akked el Masrouf";
+    $("#add-title").textContent = tr("add.title");
+    $("#btn-save-label").textContent = tr("add.confirm");
     const def = defaultAccount();
     selectedAcct = def ? { id: def.id, name: def.name } : null;
     if (catName) {
@@ -81,7 +82,7 @@ function renderAddAccts() {
   for (const a of list) html += chip(a, selectedAcct && selectedAcct.id === a.id, a.icon, a.color);
   $("#add-accts").innerHTML = html;
   const lbl = $("#add-acct-label");
-  lbl.textContent = selectedAcct ? selectedAcct.name + (state.defaultAccount === selectedAcct.id ? " · asasy" : "") : "mafeesh";
+  lbl.textContent = selectedAcct ? selectedAcct.name + (state.defaultAccount === selectedAcct.id ? tr("add.defaultTag") : "") : tr("add.none");
   lbl.classList.toggle("is-empty", !selectedAcct);
 }
 
@@ -109,10 +110,10 @@ function renderAddCats() {
   for (const c of state.categories) {
     html += catChipHTML(c, selectedCat && selectedCat.name === c.name);
   }
-  html += `<button class="cchip cchip-new" data-act="new-cat">${icon("plus")}<span>Gedid</span></button>`;
+  html += `<button class="cchip cchip-new" data-act="new-cat">${icon("plus")}<span>${tr("c.new")}</span></button>`;
   row.innerHTML = html;
   const lbl = $("#add-cat-label");
-  lbl.textContent = selectedCat ? selectedCat.name : "e5tar wa7da";
+  lbl.textContent = selectedCat ? selectedCat.name : tr("add.pick");
   lbl.classList.toggle("is-empty", !selectedCat);
 }
 
@@ -177,7 +178,7 @@ function saveTx() {
       if (newYM !== viewYM) {
         m.tx.splice(idx, 1);
         ensureMonth(newYM).tx.push(tx);
-        toast(`Etna2al l ${monthShort(newYM)}`);
+        toast(tr("add.moved", { m: monthShort(newYM) }));
       }
     }
   } else {
@@ -200,8 +201,8 @@ function saveTx() {
     const rem = remainingOf(viewYM);
     toast(
       rem === null
-        ? `${selectedCat.name} — etdaf ${fmt(amt)} ${state.currency}`
-        : `Etdaf ${fmt(amt)} ${state.currency} · fadel ${fmt(rem)} ${state.currency}`
+        ? tr("add.added", { c: selectedCat.name, a: `${fmt(amt)} ${state.currency}` })
+        : tr("add.addedLeft", { a: `${fmt(amt)} ${state.currency}`, r: `${fmt(rem)} ${state.currency}` })
     );
   }
 
@@ -213,7 +214,7 @@ function saveTx() {
 function resetDeleteBtn() {
   const b = $("#btn-delete");
   b.classList.remove("armed");
-  b.textContent = "Emsa7";
+  b.textContent = tr("c.delete");
   clearTimeout(deleteArmTimer);
 }
 
@@ -221,7 +222,7 @@ function onDeleteTx() {
   const b = $("#btn-delete");
   if (!b.classList.contains("armed")) {
     b.classList.add("armed");
-    b.textContent = "Akeed? Dous tany";
+    b.textContent = tr("c.sureTap");
     deleteArmTimer = setTimeout(resetDeleteBtn, 2600);
     return;
   }
@@ -231,8 +232,8 @@ function onDeleteTx() {
     lastDeleted = { tx: m.tx[idx], ym: viewYM };
     m.tx.splice(idx, 1);
     persist();
-    toast("Etmasa7 el masrouf", {
-      action: "RAGGA3",
+    toast(tr("add.deleted"), {
+      action: tr("c.undo"),
       onAction() {
         ensureMonth(lastDeleted.ym).tx.push(lastDeleted.tx);
         lastDeleted = null;

@@ -2,6 +2,7 @@ import { state, monthData } from "./state.js";
 import { viewYM } from "./viewState.js";
 import { renderGreeting, renderAll } from "./render/shell.js";
 import { toast } from "./ui/toast.js";
+import { t as tr, applyLang } from "./i18n.js";
 
 import "./ui/theme.js";
 import "./sync.js";
@@ -12,13 +13,14 @@ import "./features/categorySheet.js";
 import "./features/settings.js";
 import "./events.js";
 
+applyLang();
 renderGreeting();
 renderAll();
 
 function firstRunNudge() {
   const m = monthData(viewYM);
   if (m.start === null && m.tx.length === 0 && Object.keys(state.months).length === 0) {
-    setTimeout(() => toast("Ahlan! Zabat el mizaneya w e3mel el fe2at bta3tak"), 900);
+    setTimeout(() => toast(tr("nudge")), 900);
   }
 }
 firstRunNudge();

@@ -11,8 +11,8 @@ import { pads, padValue, renderPad, registerPad, fmtBuffer } from "../ui/keypad.
 import { renderAll } from "../render/shell.js";
 import { amountInWords } from "./addSheet.js";
 import { openAccountSheet } from "./accountSheet.js";
+import { t } from "../i18n.js";
 
-const SUGGESTIONS = ["Mortab", "Freelance", "El 3eila", "Shoghl Ganby", "Bonus", "Tawfeer"];
 const INCOME_TINTS = ["var(--secondary)", "var(--terra)", "var(--tint)", "#b08a3e", "#6b7f99", "#8a5a83"];
 
 pads.inc = "";
@@ -30,13 +30,14 @@ export function renderBudget() {
   const income = incomeOf(viewYM);
   const total = income.reduce((s, x) => s + x.amt, 0);
   const pct = (a) => (total > 0 ? Math.round((a / total) * 100) : 0);
+  const money = (v) => `${esc(fmt(v))} ${cur}`;
 
   // Income sources
   const segs = income.map((x, i) => `<i style="width:${total ? (x.amt / total) * 100 : 0}%; background:${INCOME_TINTS[i % INCOME_TINTS.length]}"></i>`).join("");
   const rows = income.map((x, i) => `
     <button class="inc-row" data-income="${esc(x.id)}" style="--c:${INCOME_TINTS[i % INCOME_TINTS.length]}">
       <span class="ir-l"><span class="ir-ic">${icon("income")}</span>
-        <span class="ir-mid"><span class="ir-name">${esc(x.source)}</span><span class="ir-sub">${pct(x.amt)}% mn el mizaneya${x.acct && accountById(x.acct) ? ` · fe ${esc(accountById(x.acct).name)}` : ""}</span></span></span>
+        <span class="ir-mid"><span class="ir-name">${esc(x.source)}</span><span class="ir-sub">${t("bud.pct", { p: pct(x.amt) })}${x.acct && accountById(x.acct) ? t("bud.into", { a: esc(accountById(x.acct).name) }) : ""}</span></span></span>
       <span class="ir-r"><span class="ir-amt">${esc(fmt(x.amt))} <small>${cur}</small></span>${icon("chevron")}</span>
     </button>`).join("");
 
@@ -44,18 +45,18 @@ export function renderBudget() {
   const prevRem = remainingOf(prevYM);
   const carried = income.some((x) => x.carry === prevYM);
   const carryBtn = prevRem !== null && prevRem > 0 && !carried
-    ? `<button class="ghost-btn wide" data-carry-in="${prevRem}">${icon("savings")}Ra7el ${esc(fmt(prevRem))} ${cur} mn ${esc(monthShort(prevYM))}</button>`
+    ? `<button class="ghost-btn wide" data-carry-in="${prevRem}">${icon("savings")}${t("hero.carry", { a: money(prevRem), m: esc(monthShort(prevYM)) })}</button>`
     : "";
 
   const incomeCard = `
     <div class="card bcard">
       <div class="bc-h">
-        <span class="t-label-md">Masader el Da5l</span>
-        <span class="tag-pill"><span class="dot"></span>${income.length} ${income.length === 1 ? "Masdar" : "Masader"}</span>
+        <span class="t-label-md">${t("bud.sources")}</span>
+        <span class="tag-pill"><span class="dot"></span>${t("bud.nSources", { n: income.length })}</span>
       </div>
-      ${income.length ? `<div class="segbar">${segs}</div><div class="inc-list">${rows}</div>` : `<p class="bc-empty">Lessa mafeesh da5l l ${esc(monthShort(viewYM))}. Zawed el felous gaya mnein — mortab, freelance, el 3eila… w hayetgamma3o fel mizaneya.</p>`}
+      ${income.length ? `<div class="segbar">${segs}</div><div class="inc-list">${rows}</div>` : `<p class="bc-empty">${t("bud.empty", { m: esc(monthShort(viewYM)) })}</p>`}
       <div class="bc-actions">
-        <button class="ghost-btn wide" data-income="new">${icon("plus")}Zawed masdar da5l</button>
+        <button class="ghost-btn wide" data-income="new">${icon("plus")}${t("bud.addIncome")}</button>
         ${carryBtn}
       </div>
     </div>`;
@@ -66,11 +67,11 @@ export function renderBudget() {
   const paydayCard = `
     <div class="card bcard">
       <div class="bc-h">
-        <span class="t-label-md">Yom el Mortab</span>
-        <span class="bc-note">El felous betenzel yom <strong>${pd}</strong></span>
+        <span class="t-label-md">${t("bud.payday")}</span>
+        <span class="bc-note">${t("bud.paydayNote", { n: pd })}</span>
       </div>
       <div class="pdr-days" id="pay-day-sel">${days}</div>
-      <p class="bc-hint">El shahr byebda2 mn el yom da l7ad el yom elly 2ablo fel shahr el gay.</p>
+      <p class="bc-hint">${t("bud.paydayHint")}</p>
     </div>`;
 
   // Accounts
@@ -90,20 +91,20 @@ export function renderBudget() {
     const isDef = state.defaultAccount === a.id;
     const bal = accountBalance(a);
     const fund = isDef && m.start !== null
-      ? `<span class="ac-fund">${icon("wallet")}<span>Momawel mizaneyet ${esc(monthShort(viewYM))} · <b>${esc(fmt(m.start))} ${cur}</b></span><span class="${rem < 0 ? "c-error" : "c-secondary"}">fadel ${esc(fmt(rem))} ${cur}</span></span>`
+      ? `<span class="ac-fund">${icon("wallet")}<span>${t("bud.funds", { m: esc(monthShort(viewYM)), a: money(m.start) })}</span><span class="${rem < 0 ? "c-error" : "c-secondary"}">${t("bud.left", { a: money(rem) })}</span></span>`
       : "";
     return `
       <button class="card acct${fund ? " acct-fund" : ""}" data-account="${esc(a.id)}" style="--c:${a.color}">
         <span class="ac-row">
           <span class="ac-l"><span class="ac-ic">${icon(a.icon)}</span>
             <span class="ac-mid">
-              <span class="ac-name">${esc(a.name)}${isDef ? `<span class="def-badge">Asasy</span>` : ""}</span>
-              <span class="ac-purpose">${a.purpose ? esc(a.purpose) : "Mafeesh hadaf"}</span>
+              <span class="ac-name">${esc(a.name)}${isDef ? `<span class="def-badge">${t("bud.default")}</span>` : ""}</span>
+              <span class="ac-purpose">${a.purpose ? esc(a.purpose) : t("bud.noPurpose")}</span>
             </span></span>
           <span class="ac-r">${bal === null
-            ? `<span class="ac-set">7ot rased</span>`
+            ? `<span class="ac-set">${t("bud.setBal")}</span>`
             : `<span class="ac-amt${bal < 0 ? " c-error" : ""}">${esc(fmt(bal))} <small>${cur}</small></span>`}
-            <span class="ac-n">${s.amt ? `−${esc(fmt(s.amt))} el shahr da` : "Lessa mafeesh saraf"}</span></span>
+            <span class="ac-n">${s.amt ? t("bud.spent", { a: esc(fmt(s.amt)) }) : t("bud.nothing")}</span></span>
         </span>
         ${fund}
       </button>`;
@@ -113,37 +114,37 @@ export function renderBudget() {
   const tracked = accts.filter((a) => accountBalance(a) !== null).length;
   const totalCard = accts.length ? `
     <div class="card acct-total">
-      <div><span class="label">Egmaly kol el 7esabat</span>
+      <div><span class="label">${t("bud.totalAccts")}</span>
         <div class="at-val"><span class="t-display">${acctTotal === null ? "—" : esc(fmt(acctTotal))}</span><span class="cur">${cur}</span></div></div>
       <span class="at-note">${tracked === accts.length
-        ? `${accts.length} ${accts.length === 1 ? "7esab" : "7esabat"} ma3 ba3d`
-        : `${tracked} mn ${accts.length} 7esabat leeha rased`}</span>
+        ? t("bud.nAccts", { n: accts.length })
+        : t("bud.tracked", { t: tracked, n: accts.length })}</span>
     </div>` : "";
 
   const acctSection = `
     <section class="vault">
       <div class="sec-head">
-        <div class="sh-l"><h2>7esabat el Saraf</h2><span class="label">حسابات</span></div>
-        <button class="sh-link" data-account="new">${icon("plus")}Zawed</button>
+        <div class="sh-l"><h2>${t("bud.accounts")}</h2></div>
+        <button class="sh-link" data-account="new">${icon("plus")}${t("bud.addShort")}</button>
       </div>
       ${accts.length ? `${totalCard}<div class="acct-list">${acctRows}</div>` : `
         <button class="card acct acct-empty" data-account="new">
           <span class="ac-l"><span class="ac-ic">${icon("plus")}</span>
-          <span class="ac-mid"><span class="ac-name">Zawed awel 7esab</span>
-          <span class="ac-purpose">Cash, InstaPay, card… 3ala kol masrouf 7aded dafa3to mnein.</span></span></span>
+          <span class="ac-mid"><span class="ac-name">${t("bud.firstAcct")}</span>
+          <span class="ac-purpose">${t("bud.firstAcctSub")}</span></span></span>
         </button>`}
-      ${accts.length && unassignedN ? `<p class="bc-hint">${unassignedN} masrouf (${esc(fmt(unassigned))} ${cur}) el shahr da mlhomsh 7esab — eftah wa7ed 3ashan t7addedlo.</p>` : ""}
+      ${accts.length && unassignedN ? `<p class="bc-hint">${t("bud.unassigned", { n: unassignedN, a: money(unassigned) })}</p>` : ""}
     </section>`;
 
   box.innerHTML = `
     <section class="lh">
       <div class="lh-row">
         <div>
-          <span class="lh-kicker">Mizaneya • ${esc(monthLabel(viewYM))}</span>
-          <h1 class="lh-title">El Mizaneya <span class="ar">الميزانية</span></h1>
+          <span class="lh-kicker">${t("bud.kicker", { m: esc(monthLabel(viewYM)) })}</span>
+          <h1 class="lh-title">${t("bud.title")}</h1>
         </div>
         <div class="lh-total">
-          <span class="lbl">Egmaly el Mizaneya</span>
+          <span class="lbl">${t("bud.total")}</span>
           <span class="t-display">${esc(fmt(total))} <small>${cur}</small></span>
         </div>
       </div>
@@ -177,15 +178,15 @@ function renderIncomeAccts() {
     `<button class="cchip${active ? " active" : ""}" style="--c:${color}" data-inc-acct="${esc(id)}">${icon(iconId)}<span>${esc(name)}</span></button>`;
   $("#inc-accts").innerHTML =
     list.map((a) => chip(a.id, a.name, a.icon, a.color, incAcct === a.id)).join("") +
-    chip("", "Mesh eda3", "x", "var(--on-variant)", incAcct === null);
+    chip("", t("inc.notDeposit"), "x", "var(--on-variant)", incAcct === null);
   const a = incAcct && accountById(incAcct);
-  $("#inc-acct-label").textContent = a ? `beyzawed ${a.name}` : "mesh beyghayar ay rased";
+  $("#inc-acct-label").textContent = a ? t("inc.adds", { a: a.name }) : t("inc.noChange");
 }
 
 function renderSuggestions() {
   const taken = new Set(incomeOf(viewYM).map((x) => x.source.toLowerCase()));
   const cur = $("#inc-source").value.trim().toLowerCase();
-  $("#inc-suggest").innerHTML = SUGGESTIONS.filter((s) => !taken.has(s.toLowerCase()) || s.toLowerCase() === cur)
+  $("#inc-suggest").innerHTML = t("inc.suggest").filter((s) => !taken.has(s.toLowerCase()) || s.toLowerCase() === cur)
     .map((s) => `<button class="cchip${s.toLowerCase() === cur ? " active" : ""}" data-sugg="${s}">${s}</button>`).join("");
 }
 
@@ -196,13 +197,13 @@ export function openIncomeSheet(id = null) {
   $("#inc-source").value = x ? x.source : "";
   incAcct = x ? x.acct || null : defaultAccount()?.id || null;
   pads.inc = x ? String(x.amt % 1 === 0 ? x.amt : x.amt.toFixed(2)) : "";
-  $("#inc-title").textContent = x ? "3adel el Da5l" : "Masdar Da5l";
-  $("#inc-save-label").textContent = x ? "E7faz" : "Zawed Da5l";
-  $("#inc-sub").textContent = `Goz2 mn mizaneyet ${monthLabel(viewYM)}.`;
+  $("#inc-title").textContent = t(x ? "inc.edit" : "inc.title");
+  $("#inc-save-label").textContent = t(x ? "c.save" : "inc.add");
+  $("#inc-sub").textContent = t("inc.sub", { m: monthLabel(viewYM) });
   const del = $("#btn-del-income");
   del.hidden = !x;
   del.classList.remove("armed");
-  del.textContent = "Emsa7";
+  del.textContent = t("c.delete");
   renderSuggestions();
   renderIncomeAccts();
   renderPad("inc");
@@ -230,16 +231,16 @@ function saveIncome() {
   persist();
   closeSheets();
   renderAll();
-  toast(`${source} ${editingIncomeId ? "et3adel" : "etdaf"} · el mizaneya ${fmt(monthData(viewYM).start)} ${state.currency}`);
+  toast(t("inc.saved", { s: source, edited: !!editingIncomeId, a: `${fmt(monthData(viewYM).start)} ${state.currency}` }));
 }
 
 function deleteIncome() {
   const b = $("#btn-del-income");
   if (!b.classList.contains("armed")) {
     b.classList.add("armed");
-    b.textContent = "Akeed?";
+    b.textContent = t("c.sure");
     clearTimeout(delArmTimer);
-    delArmTimer = setTimeout(() => { b.classList.remove("armed"); b.textContent = "Emsa7"; }, 2600);
+    delArmTimer = setTimeout(() => { b.classList.remove("armed"); b.textContent = t("c.delete"); }, 2600);
     return;
   }
   const before = incomeOf(viewYM).map((x) => ({ ...x }));
@@ -248,8 +249,8 @@ function deleteIncome() {
   persist();
   closeSheets();
   renderAll();
-  toast("Etshal masdar el da5l", {
-    action: "RAGGA3",
+  toast(t("inc.removed"), {
+    action: t("c.undo"),
     onAction() { setIncome(ym, before); persist(); renderAll(); },
   });
 }
@@ -257,11 +258,11 @@ function deleteIncome() {
 function carryOver(amount) {
   const prevYM = shiftYM(viewYM, -1);
   const list = incomeOf(viewYM).map((x) => ({ ...x, id: x.id === "legacy" ? uid() : x.id }));
-  list.push({ id: uid(), source: `Ra7el mn ${monthShort(prevYM)}`, amt: round2(amount), carry: prevYM });
+  list.push({ id: uid(), source: t("inc.carrySource", { m: monthShort(prevYM) }), amt: round2(amount), carry: prevYM });
   setIncome(viewYM, list);
   persist();
   renderAll();
-  toast(`Etra7al ${fmt(amount)} ${state.currency}`);
+  toast(t("inc.carried", { a: `${fmt(amount)} ${state.currency}` }));
 }
 export { carryOver };
 
@@ -269,24 +270,24 @@ export { carryOver };
 // Wiring
 // ---------------------------------------------------------------------------
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-income],[data-account],[data-pd],[data-sugg],[data-carry-in],[data-inc-acct]");
-  if (!t) return;
-  if (t.dataset.incAcct !== undefined) { incAcct = t.dataset.incAcct || null; renderIncomeAccts(); }
-  else if (t.dataset.income) openIncomeSheet(t.dataset.income === "new" ? null : t.dataset.income);
-  else if (t.dataset.account) openAccountSheet(t.dataset.account === "new" ? null : t.dataset.account);
-  else if (t.dataset.carryIn) carryOver(Number(t.dataset.carryIn));
-  else if (t.dataset.sugg) {
-    $("#inc-source").value = t.dataset.sugg;
+  const el = e.target.closest("[data-income],[data-account],[data-pd],[data-sugg],[data-carry-in],[data-inc-acct]");
+  if (!el) return;
+  if (el.dataset.incAcct !== undefined) { incAcct = el.dataset.incAcct || null; renderIncomeAccts(); }
+  else if (el.dataset.income) openIncomeSheet(el.dataset.income === "new" ? null : el.dataset.income);
+  else if (el.dataset.account) openAccountSheet(el.dataset.account === "new" ? null : el.dataset.account);
+  else if (el.dataset.carryIn) carryOver(Number(el.dataset.carryIn));
+  else if (el.dataset.sugg) {
+    $("#inc-source").value = el.dataset.sugg;
     renderSuggestions();
     updateIncomeSave();
-  } else if (t.dataset.pd) {
-    const n = parseInt(t.dataset.pd);
+  } else if (el.dataset.pd) {
+    const n = parseInt(el.dataset.pd);
     if (n === (state.payDay || 1)) return;
     state.payDay = n;
     persist();
     setViewYM(currentPeriodYM());
     renderAll();
-    toast(`Yom el mortab ba2a ${n}`);
+    toast(t("bud.paydaySet", { n }));
   }
 });
 

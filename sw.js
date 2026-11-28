@@ -1,12 +1,13 @@
 /* Fluus service worker — offline-first app shell */
 
-const CACHE = "fluus-v28";
+const CACHE = "fluus-v29";
 
 const SHELL = [
   ".",
   "index.html",
   "css/styles.css",
   "js/main.js",
+  "js/i18n.js",
   "js/config.js",
   "js/dom.js",
   "js/icons.js",

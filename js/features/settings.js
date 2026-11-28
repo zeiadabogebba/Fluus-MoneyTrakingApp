@@ -9,6 +9,8 @@ import { renderAll } from "../render/shell.js";
 import { setFilterCat } from "../render/history.js";
 import { resetRemainingAnimation } from "../render/hero.js";
 import { renderSyncUI } from "../sync.js";
+import { t as tr, lang, setLang } from "../i18n.js";
+import { renderGreeting } from "../render/shell.js";
 
 export function exportBackup() {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
@@ -18,7 +20,7 @@ export function exportBackup() {
   a.download = `fluus-backup-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}.json`;
   a.click();
   URL.revokeObjectURL(a.href);
-  toast("Et7amel el backup");
+  toast(tr("set.backupDone"));
 }
 
 function importBackup(file) {
@@ -34,9 +36,9 @@ function importBackup(file) {
       resetRemainingAnimation();
       closeSheets();
       renderAll();
-      toast("Ragga3na el backup");
+      toast(tr("set.restored"));
     } catch {
-      toast("Hmm, el file da mesh shakl backup Fluus");
+      toast(tr("set.badFile"));
     }
   };
   reader.readAsText(file);
@@ -47,25 +49,45 @@ function onWipeMonth() {
   const b = $("#btn-wipe-month");
   if (!b.classList.contains("armed")) {
     b.classList.add("armed");
-    b.textContent = "Akeed? Da hayemsa7 el shahr kolo";
+    b.textContent = tr("set.wipeSure");
     wipeArmTimer = setTimeout(() => {
       b.classList.remove("armed");
-      b.textContent = "Emsa7 data el shahr da";
+      b.textContent = tr("set.wipe");
     }, 3000);
     return;
   }
   clearTimeout(wipeArmTimer);
   b.classList.remove("armed");
-  b.textContent = "Emsa7 data el shahr da";
+  b.textContent = tr("set.wipe");
   delete state.months[viewYM];
   resetRemainingAnimation();
   persist();
   closeSheets();
   renderAll();
-  toast(`Etmasa7 ${monthShort(viewYM)}`);
+  toast(tr("set.wiped", { m: monthShort(viewYM) }));
 }
 
+function markLang() {
+  document.querySelectorAll(".lang-opt").forEach((b) => {
+    const on = b.dataset.lang === lang;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-checked", String(on));
+  });
+}
+
+document.querySelectorAll(".lang-opt").forEach((b) =>
+  b.addEventListener("click", () => {
+    if (b.dataset.lang === lang) return;
+    setLang(b.dataset.lang);
+    markLang();
+    renderGreeting();
+    renderAll();
+    renderSyncUI();
+  })
+);
+
 $("#btn-settings").addEventListener("click", () => {
+  markLang();
   $("#set-currency").value = state.currency;
   renderSyncUI();
   openSheet("#sheet-settings");
@@ -73,7 +95,7 @@ $("#btn-settings").addEventListener("click", () => {
 
 $("#set-currency").addEventListener("change", () => {
   const v = $("#set-currency").value.trim();
-  if (v) { state.currency = v; persist(); renderAll(); toast(`El 3omla ba2et ${v}`); }
+  if (v) { state.currency = v; persist(); renderAll(); toast(tr("set.currencySet", { v })); }
 });
 
 $("#btn-export").addEventListener("click", exportBackup);

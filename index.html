@@ -7,6 +7,9 @@
   <meta name="description" content="Fluus — segel masarifak el shahreya. Ebda2 el shahr, saggel masarifak, w shouf el fadel." />
   <meta name="theme-color" content="#fbf9f4" />
   <script>
+    try {
+      if (localStorage.getItem("fluus-lang") === "ar") { document.documentElement.lang = "ar-EG"; document.documentElement.dir = "rtl"; }
+    } catch (e) {}
     document.documentElement.dataset.theme =
       localStorage.getItem("fluus-theme") ||
       (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
@@ -22,7 +25,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,300..900;1,300..900&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,300..900;1,300..900&family=Readex+Pro:wght@300..700&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=account_balance,account_balance_wallet,add,arrow_forward,auto_awesome,backspace,balance,bar_chart,bedtime,bolt,checkroom,chevron_left,chevron_right,close,content_cut,cookie,credit_card,dark_mode,diamond,eco,edit,edit_note,file_download,fitness_center,flight,history_edu,home,laptop,local_cafe,local_drink,local_gas_station,local_pizza,local_taxi,medication,more_horiz,movie,nights_stay,partly_cloudy_day,payments,person,pets,pie_chart,receipt_long,redeem,restaurant,routine,savings,school,search,sell,shopping_cart,smartphone,smoking_rooms,south_west,sports_esports,star,thumb_up,trending_down,trending_up,upload,verified,warning,wb_sunny&display=block" rel="stylesheet" />
 
   <link rel="stylesheet" href="css/styles.css" />
@@ -31,15 +34,15 @@
 
   <header class="top">
     <div class="brand">
-      <div class="brand-name"><span>Fluus</span><span class="ar">فلوس</span></div>
+      <div class="brand-name"><span data-i18n="brand">Fluus</span></div>
       <span class="greet"><span id="greeting">Saba7 el 5eir</span><span class="ms greet-ic" id="greet-ic" aria-hidden="true">wb_sunny</span></span>
     </div>
     <div class="top-actions">
-      <button class="icon-btn" id="btn-theme" aria-label="Toggle light / dark mode">
+      <button class="icon-btn" id="btn-theme" aria-label="Toggle light / dark mode" data-i18n-aria="nav.theme">
         <span class="ms ic-light" aria-hidden="true">routine</span>
         <span class="ms ic-dark" aria-hidden="true">dark_mode</span>
       </button>
-      <button class="icon-btn" id="btn-settings" aria-label="Settings and sync">
+      <button class="icon-btn" id="btn-settings" aria-label="Settings and sync" data-i18n-aria="nav.settings">
         <span class="avatar"><span class="ms" aria-hidden="true">person</span></span>
       </button>
     </div>
@@ -47,12 +50,12 @@
 
   <div class="app">
     <main class="views">
-      <section class="view" data-view="overview" id="view-overview" aria-label="Overview">
+      <section class="view" data-view="overview" id="view-overview" aria-label="Overview" data-i18n-aria="nav.overview">
         <section class="period-row" aria-label="Period navigation">
           <div class="period-pill">
-            <button class="pp-btn" id="m-prev" aria-label="Previous period"><span class="ms" aria-hidden="true">chevron_left</span></button>
+            <button class="pp-btn" id="m-prev" aria-label="Previous period" data-i18n-aria="nav.prev"><span class="ms dir-icon" aria-hidden="true">chevron_left</span></button>
             <span class="pp-label" id="month-name">June 2026</span>
-            <button class="pp-btn" id="m-next" aria-label="Next period"><span class="ms" aria-hidden="true">chevron_right</span></button>
+            <button class="pp-btn" id="m-next" aria-label="Next period" data-i18n-aria="nav.next"><span class="ms dir-icon" aria-hidden="true">chevron_right</span></button>
           </div>
           <div class="days-pill"><span class="dot"></span><span id="month-sub">el shahr da</span></div>
         </section>
@@ -62,8 +65,8 @@
 
         <section class="vault">
           <div class="sec-head">
-            <div class="sh-l"><h2>Ma7faza Saree3a</h2><span class="label">محفظة سريعة</span></div>
-            <button class="sh-link" id="btn-manage-cats" hidden>Ta3deel</button>
+            <div class="sh-l"><h2 data-i18n="vault.title">Ma7faza Saree3a</h2></div>
+            <button class="sh-link" id="btn-manage-cats" hidden data-i18n="vault.manage">Ta3deel</button>
           </div>
           <div class="chips" id="chips"></div>
         </section>
@@ -71,17 +74,17 @@
         <section id="latest"></section>
       </section>
 
-      <section class="view" data-view="history" id="view-history" aria-label="History">
+      <section class="view" data-view="history" id="view-history" aria-label="History" data-i18n-aria="nav.history">
         <div id="ledger-head"></div>
         <div class="filters" id="filters"></div>
         <div id="tx-list"></div>
       </section>
 
-      <section class="view" data-view="analytics" id="view-analytics" aria-label="Analytics">
+      <section class="view" data-view="analytics" id="view-analytics" aria-label="Analytics" data-i18n-aria="nav.analytics">
         <div id="insights"></div>
       </section>
 
-      <section class="view" data-view="budget" id="view-budget" aria-label="Budget">
+      <section class="view" data-view="budget" id="view-budget" aria-label="Budget" data-i18n-aria="nav.budget">
         <div id="budget"></div>
       </section>
     </main>
@@ -89,11 +92,11 @@
 
   <nav class="dock" aria-label="Sections">
     <div class="dock-in">
-      <button class="dock-tab" data-tab="overview" aria-current="page"><span class="ms" aria-hidden="true">account_balance_wallet</span><span>Molakhas</span></button>
-      <button class="dock-tab" data-tab="history"><span class="ms" aria-hidden="true">receipt_long</span><span>Segel</span></button>
-      <div class="dock-fab-wrap"><button class="dock-fab" id="fab" aria-label="Saggel masrouf"><span class="ms" aria-hidden="true">add</span></button></div>
-      <button class="dock-tab" data-tab="analytics"><span class="ms" aria-hidden="true">bar_chart</span><span>Ta7lil</span></button>
-      <button class="dock-tab" data-tab="budget"><span class="ms" aria-hidden="true">pie_chart</span><span>Mizaneya</span></button>
+      <button class="dock-tab" data-tab="overview" aria-current="page"><span class="ms" aria-hidden="true">account_balance_wallet</span><span data-i18n="nav.overview">Molakhas</span></button>
+      <button class="dock-tab" data-tab="history"><span class="ms" aria-hidden="true">receipt_long</span><span data-i18n="nav.history">Segel</span></button>
+      <div class="dock-fab-wrap"><button class="dock-fab" id="fab" aria-label="Saggel masrouf" data-i18n-aria="nav.add"><span class="ms" aria-hidden="true">add</span></button></div>
+      <button class="dock-tab" data-tab="analytics"><span class="ms" aria-hidden="true">bar_chart</span><span data-i18n="nav.analytics">Ta7lil</span></button>
+      <button class="dock-tab" data-tab="budget"><span class="ms" aria-hidden="true">pie_chart</span><span data-i18n="nav.budget">Mizaneya</span></button>
     </div>
   </nav>
 
@@ -103,13 +106,13 @@
     <div class="sheet-top">
       <div class="sheet-handle"></div>
       <div class="sheet-head">
-        <div class="sh-title"><span class="dot"></span><h3 id="add-title">Saggel Masrouf</h3><span class="sh-ar">/ مصاريف</span></div>
-        <button class="close-btn" data-act="close-sheet" aria-label="Close"><span class="ms" aria-hidden="true">close</span></button>
+        <div class="sh-title"><span class="dot"></span><h3 id="add-title" data-i18n="add.title">Saggel Masrouf</h3></div>
+        <button class="close-btn" data-act="close-sheet" aria-label="Close" data-i18n-aria="c.close"><span class="ms" aria-hidden="true">close</span></button>
       </div>
     </div>
 
     <div class="pacing" id="forecast" hidden>
-      <div class="pc-l"><span class="ms" aria-hidden="true">account_balance_wallet</span><span>El fadel ba3d da</span></div>
+      <div class="pc-l"><span class="ms" aria-hidden="true">account_balance_wallet</span><span data-i18n="add.after">El fadel ba3d da</span></div>
       <div class="pc-r"><span class="pc-num" id="amount-after"></span><span class="label" data-cur>LE</span></div>
     </div>
 
@@ -118,7 +121,7 @@
         <span class="ro-cur" data-cur>LE</span>
         <span class="ro-num" id="amount-val">0</span><span class="caret" aria-hidden="true"></span>
       </div>
-      <p class="ro-words" id="amount-words">Sefr geneh</p>
+      <p class="ro-words" id="amount-words" data-i18n="c.zero">Sefr geneh</p>
     </div>
 
     <div class="incs">
@@ -130,24 +133,24 @@
     </div>
 
     <div class="cat-block">
-      <div class="cb-head"><span class="label">El Fe2a / الفئة</span><span class="cb-sel" id="add-cat-label">e5tar wa7da</span></div>
+      <div class="cb-head"><span class="label" data-i18n="add.cat">El Fe2a</span><span class="cb-sel" id="add-cat-label" data-i18n="add.pick">e5tar wa7da</span></div>
       <div class="cat-row" id="add-cats"></div>
     </div>
 
     <div class="cat-block" id="acct-block" hidden>
-      <div class="cb-head"><span class="label">Dafa3t mnein / الدفع من</span><span class="cb-sel" id="add-acct-label">none</span></div>
+      <div class="cb-head"><span class="label" data-i18n="add.paidFrom">Dafa3t mnein</span><span class="cb-sel" id="add-acct-label">none</span></div>
       <div class="cat-row" id="add-accts"></div>
     </div>
 
     <div class="sheet-pad">
       <label class="note">
         <span class="ms" aria-hidden="true">edit_note</span>
-        <input type="text" id="add-note" placeholder="Molaz7a — mesal: 2 latte ma3 el shabab" maxlength="48" autocomplete="off" />
+        <input type="text" id="add-note" placeholder="Molaz7a — mesal: 2 latte ma3 el shabab" data-i18n-ph="add.notePh" maxlength="48" autocomplete="off" />
       </label>
 
       <div class="edit-extras" id="edit-extras" hidden>
         <input type="date" class="field" id="edit-date" aria-label="Spending date" />
-        <button class="danger-btn" id="btn-delete">Emsa7</button>
+        <button class="danger-btn" id="btn-delete" data-i18n="c.delete">Emsa7</button>
       </div>
     </div>
 
@@ -160,9 +163,9 @@
         <button class="key key-alt" data-key="back" aria-label="Backspace"><span class="ms" aria-hidden="true">backspace</span></button>
       </div>
       <button class="save-btn" id="btn-save" disabled>
-        <span id="btn-save-label">Akked el Masrouf</span>
+        <span id="btn-save-label" data-i18n="add.confirm">Akked el Masrouf</span>
         <span class="sb-amt" id="btn-save-amt"></span>
-        <span class="ms" aria-hidden="true">arrow_forward</span>
+        <span class="ms dir-icon" aria-hidden="true">arrow_forward</span>
       </button>
     </div>
   </section>
@@ -171,14 +174,14 @@
     <div class="sheet-top">
       <div class="sheet-handle"></div>
       <div class="sheet-head">
-        <div class="sh-title"><span class="dot"></span><h3 id="inc-title">Masdar Da5l</h3><span class="sh-ar">/ دخل</span></div>
-        <button class="close-btn" data-act="close-sheet" aria-label="Close"><span class="ms" aria-hidden="true">close</span></button>
+        <div class="sh-title"><span class="dot"></span><h3 id="inc-title" data-i18n="inc.title">Masdar Da5l</h3></div>
+        <button class="close-btn" data-act="close-sheet" aria-label="Close" data-i18n-aria="c.close"><span class="ms" aria-hidden="true">close</span></button>
       </div>
     </div>
     <p class="sheet-sub" id="inc-sub">Goz2 mn mizaneyet el shahr da.</p>
 
     <div class="sheet-pad">
-      <input type="text" class="field" id="inc-source" placeholder="El masdar — mesal: Mortab, Freelance, El 3eila" maxlength="24" autocomplete="off" />
+      <input type="text" class="field" id="inc-source" placeholder="El masdar — mesal: Mortab, Freelance, El 3eila" data-i18n-ph="inc.ph" maxlength="24" autocomplete="off" />
       <div class="suggest" id="inc-suggest"></div>
     </div>
 
@@ -187,11 +190,11 @@
         <span class="ro-cur" data-cur>LE</span>
         <span class="ro-num" id="inc-val">0</span><span class="caret" aria-hidden="true"></span>
       </div>
-      <p class="ro-words" id="inc-words">Sefr geneh</p>
+      <p class="ro-words" id="inc-words" data-i18n="c.zero">Sefr geneh</p>
     </div>
 
     <div class="cat-block" id="inc-acct-block" hidden>
-      <div class="cb-head"><span class="label">Da5el fein</span><span class="cb-sel" id="inc-acct-label"></span></div>
+      <div class="cb-head"><span class="label" data-i18n="inc.into">Da5el fein</span><span class="cb-sel" id="inc-acct-label"></span></div>
       <div class="cat-row" id="inc-accts"></div>
     </div>
 
@@ -204,8 +207,8 @@
         <button class="key key-alt" data-key="back" aria-label="Backspace"><span class="ms" aria-hidden="true">backspace</span></button>
       </div>
       <div class="sheet-actions">
-        <button class="danger-btn" id="btn-del-income" hidden>Emsa7</button>
-        <button class="save-btn" id="btn-save-income" disabled><span id="inc-save-label">Zawed Da5l</span><span class="ms" aria-hidden="true">arrow_forward</span></button>
+        <button class="danger-btn" id="btn-del-income" hidden data-i18n="c.delete">Emsa7</button>
+        <button class="save-btn" id="btn-save-income" disabled><span id="inc-save-label" data-i18n="inc.add">Zawed Da5l</span><span class="ms dir-icon" aria-hidden="true">arrow_forward</span></button>
       </div>
     </div>
   </section>
@@ -214,32 +217,32 @@
     <div class="sheet-top">
       <div class="sheet-handle"></div>
       <div class="sheet-head">
-        <div class="sh-title"><span class="dot"></span><h3 id="acct-title">7esab Gedid</h3><span class="sh-ar">/ حساب</span></div>
-        <button class="close-btn" data-act="close-sheet" aria-label="Close"><span class="ms" aria-hidden="true">close</span></button>
+        <div class="sh-title"><span class="dot"></span><h3 id="acct-title" data-i18n="acct.new">7esab Gedid</h3></div>
+        <button class="close-btn" data-act="close-sheet" aria-label="Close" data-i18n-aria="c.close"><span class="ms" aria-hidden="true">close</span></button>
       </div>
     </div>
 
     <div class="sheet-pad">
-      <div class="cat-preview" id="acct-preview"><span class="cp-emoji"></span><span class="cp-name">7esab gedid</span></div>
-      <label class="label" for="acct-name">El Esm</label>
-      <input type="text" class="field" id="acct-name" placeholder="mesal: InstaPay, Cash, CIB, Vodafone Cash" maxlength="20" autocomplete="off" />
-      <label class="label" for="acct-purpose">El Hadaf</label>
-      <input type="text" class="field" id="acct-purpose" placeholder="mesal: masarif yomeya, fawateer, shopping online" maxlength="60" autocomplete="off" />
-      <label class="label" for="acct-balance">El Rased el 7aly</label>
-      <div class="money-field"><input type="text" class="field" id="acct-balance" inputmode="decimal" placeholder="mesal: 20000 — sebo fady law mesh 3ayez tetabe3" autocomplete="off" /><span class="mf-cur" data-cur>LE</span></div>
-      <p class="field-hint" id="acct-balance-hint">El felous elly fel 7esab dlwa2ty. El masarif elly betetdefe3 mno w el da5l elly byedkhol feeh beyghayaroh lewa7dohom.</p>
-      <span class="label">El Icon</span>
+      <div class="cat-preview" id="acct-preview"><span class="cp-emoji"></span><span class="cp-name" data-i18n="acct.preview">7esab gedid</span></div>
+      <label class="label" for="acct-name" data-i18n="acct.name">El Esm</label>
+      <input type="text" class="field" id="acct-name" placeholder="mesal: InstaPay, Cash, CIB, Vodafone Cash" data-i18n-ph="acct.namePh" maxlength="20" autocomplete="off" />
+      <label class="label" for="acct-purpose" data-i18n="acct.purpose">El Hadaf</label>
+      <input type="text" class="field" id="acct-purpose" placeholder="mesal: masarif yomeya, fawateer, shopping online" data-i18n-ph="acct.purposePh" maxlength="60" autocomplete="off" />
+      <label class="label" for="acct-balance" data-i18n="acct.balance">El Rased el 7aly</label>
+      <div class="money-field"><input type="text" class="field" id="acct-balance" inputmode="decimal" placeholder="mesal: 20000 — sebo fady law mesh 3ayez tetabe3" data-i18n-ph="acct.balancePh" autocomplete="off" /><span class="mf-cur" data-cur>LE</span></div>
+      <p class="field-hint" id="acct-balance-hint" data-i18n="acct.balanceHint">El felous elly fel 7esab dlwa2ty. El masarif elly betetdefe3 mno w el da5l elly byedkhol feeh beyghayaroh lewa7dohom.</p>
+      <span class="label" data-i18n="acct.icon">El Icon</span>
       <div class="emoji-grid acct-icons" id="acct-icons"></div>
       <button class="toggle-row" id="acct-default" role="switch" aria-checked="false">
-        <span><b>El 7esab el Asasy</b><small>Ay masrouf gedid beyetdefe3 mno ela law ghayart</small></span>
+        <span><b data-i18n="acct.default">El 7esab el Asasy</b><small data-i18n="acct.defaultSub">Ay masrouf gedid beyetdefe3 mno ela law ghayart</small></span>
         <span class="switch" aria-hidden="true"></span>
       </button>
     </div>
 
     <div class="pad-zone">
       <div class="sheet-actions">
-        <button class="danger-btn" id="btn-del-acct" hidden>Emsa7</button>
-        <button class="save-btn" id="btn-save-acct" disabled><span id="acct-save-label">E3mel el 7esab</span><span class="ms" aria-hidden="true">arrow_forward</span></button>
+        <button class="danger-btn" id="btn-del-acct" hidden data-i18n="c.delete">Emsa7</button>
+        <button class="save-btn" id="btn-save-acct" disabled><span id="acct-save-label" data-i18n="acct.create">E3mel el 7esab</span><span class="ms dir-icon" aria-hidden="true">arrow_forward</span></button>
       </div>
     </div>
   </section>
@@ -248,19 +251,19 @@
     <div class="sheet-top">
       <div class="sheet-handle"></div>
       <div class="sheet-head">
-        <div class="sh-title"><span class="dot"></span><h3 id="cat-title">Fe2a Gedida</h3><span class="sh-ar">/ فئة</span></div>
-        <button class="close-btn" data-act="close-sheet" aria-label="Close"><span class="ms" aria-hidden="true">close</span></button>
+        <div class="sh-title"><span class="dot"></span><h3 id="cat-title" data-i18n="cat.new">Fe2a Gedida</h3></div>
+        <button class="close-btn" data-act="close-sheet" aria-label="Close" data-i18n-aria="c.close"><span class="ms" aria-hidden="true">close</span></button>
       </div>
     </div>
 
     <div class="sheet-pad">
-      <div class="cat-preview" id="cat-preview"><span class="cp-emoji"></span><span class="cp-name">fe2a gedida</span></div>
-      <input type="text" class="field" id="cat-name" placeholder="El esm — mesal: molo5eya, gym, shisha…" maxlength="16" autocomplete="off" />
+      <div class="cat-preview" id="cat-preview"><span class="cp-emoji"></span><span class="cp-name" data-i18n="cat.preview">fe2a gedida</span></div>
+      <input type="text" class="field" id="cat-name" placeholder="El esm — mesal: molo5eya, gym, shisha…" data-i18n-ph="cat.ph" maxlength="16" autocomplete="off" />
       <div class="emoji-grid" id="emoji-grid"></div>
     </div>
 
     <div class="pad-zone">
-      <button class="save-btn" id="btn-save-cat" disabled><span>E3mel el Fe2a</span><span class="ms" aria-hidden="true">arrow_forward</span></button>
+      <button class="save-btn" id="btn-save-cat" disabled><span data-i18n="cat.create">E3mel el Fe2a</span><span class="ms dir-icon" aria-hidden="true">arrow_forward</span></button>
     </div>
   </section>
 
@@ -268,46 +271,52 @@
     <div class="sheet-top">
       <div class="sheet-handle"></div>
       <div class="sheet-head">
-        <div class="sh-title"><span class="dot"></span><h3 id="set-title">El E3dadat</h3><span class="sh-ar">/ إعدادات</span></div>
-        <button class="close-btn" data-act="close-sheet" aria-label="Close"><span class="ms" aria-hidden="true">close</span></button>
+        <div class="sh-title"><span class="dot"></span><h3 id="set-title" data-i18n="set.title">El E3dadat</h3></div>
+        <button class="close-btn" data-act="close-sheet" aria-label="Close" data-i18n-aria="c.close"><span class="ms" aria-hidden="true">close</span></button>
       </div>
     </div>
 
     <div class="sheet-pad settings">
-      <label class="label" for="set-currency">Ramz el 3omla</label>
+      <span class="label" data-i18n="set.lang">El Logha</span>
+      <div class="lang-switch" role="radiogroup">
+        <button class="lang-opt" data-lang="fr" role="radio">Franco</button>
+        <button class="lang-opt" data-lang="ar" role="radio" lang="ar" dir="rtl">عربي</button>
+      </div>
+
+      <label class="label" for="set-currency" data-i18n="set.currency">Ramz el 3omla</label>
       <input type="text" class="field" id="set-currency" maxlength="5" autocomplete="off" />
 
       <div class="set-row">
-        <button class="ghost-btn" id="btn-export"><span class="ms" aria-hidden="true">file_download</span>Tasdeer backup</button>
-        <button class="ghost-btn" id="btn-import"><span class="ms" aria-hidden="true">upload</span>Estirad</button>
+        <button class="ghost-btn" id="btn-export"><span class="ms" aria-hidden="true">file_download</span><span data-i18n="set.export">Tasdeer backup</span></button>
+        <button class="ghost-btn" id="btn-import"><span class="ms" aria-hidden="true">upload</span><span data-i18n="set.import">Estirad</span></button>
         <input type="file" id="file-import" accept="application/json" hidden />
       </div>
 
       <div class="set-divider"></div>
 
-      <span class="label">Sync 3al Cloud</span>
+      <span class="label" data-i18n="set.cloud">Sync 3al Cloud</span>
       <div id="sync-out">
         <input type="email" class="field" id="sync-email" placeholder="you@email.com" autocomplete="email" />
-        <button class="ghost-btn wide-btn" id="btn-send-code">Ab3at code el do5ool</button>
+        <button class="ghost-btn wide-btn" id="btn-send-code" data-i18n="set.sendCode">Ab3at code el do5ool</button>
         <div class="set-row code-row" id="sync-code-row" hidden>
-          <input type="text" inputmode="numeric" class="field" id="sync-code" placeholder="Code 6 ar2am" maxlength="8" autocomplete="one-time-code" />
-          <button class="ghost-btn" id="btn-verify-code">Ta2keed</button>
+          <input type="text" inputmode="numeric" class="field" id="sync-code" placeholder="Code 6 ar2am" data-i18n-ph="set.codePh" maxlength="8" autocomplete="one-time-code" />
+          <button class="ghost-btn" id="btn-verify-code" data-i18n="set.verify">Ta2keed</button>
         </div>
       </div>
       <div id="sync-in" hidden>
-        <p class="sync-status" id="sync-status">Tamam</p>
+        <p class="sync-status" id="sync-status" data-i18n="set.synced">Tamam</p>
         <div class="set-row">
-          <button class="ghost-btn" id="btn-sync-now">Sync dlwa2ty</button>
-          <button class="ghost-btn" id="btn-signout">Tasgeel 5orog</button>
+          <button class="ghost-btn" id="btn-sync-now" data-i18n="set.syncNow">Sync dlwa2ty</button>
+          <button class="ghost-btn" id="btn-signout" data-i18n="set.signOut">Tasgeel 5orog</button>
         </div>
       </div>
       <p class="sync-note" id="sync-note"></p>
 
       <div class="set-divider"></div>
 
-      <button class="danger-btn wide" id="btn-wipe-month">Emsa7 data el shahr da</button>
+      <button class="danger-btn wide" id="btn-wipe-month" data-i18n="set.wipe">Emsa7 data el shahr da</button>
 
-      <p class="about">Fluus v2 · el data bta3tak 3al gehaz da — e3mel backup kol shewaya</p>
+      <p class="about" data-i18n="set.about">Fluus v2 · el data bta3tak 3al gehaz da — e3mel backup kol shewaya</p>
     </div>
   </section>
 

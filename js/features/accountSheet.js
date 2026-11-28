@@ -8,6 +8,7 @@ import { persist } from "../persist.js";
 import { toast } from "../ui/toast.js";
 import { openSheet, closeSheets } from "../ui/sheets.js";
 import { renderAll } from "../render/shell.js";
+import { t as tr } from "../i18n.js";
 
 let editingId = null;
 let pickedIcon = null;
@@ -24,12 +25,12 @@ export function openAccountSheet(id = null) {
   $("#acct-purpose").value = a ? a.purpose || "" : "";
   const bal = a ? accountBalance(a) : null;
   $("#acct-balance").value = bal === null ? "" : String(bal);
-  $("#acct-title").textContent = a ? "3adel el 7esab" : "7esab Gedid";
-  $("#acct-save-label").textContent = a ? "E7faz" : "E3mel el 7esab";
+  $("#acct-title").textContent = tr(a ? "acct.edit" : "acct.new");
+  $("#acct-save-label").textContent = tr(a ? "c.save" : "acct.create");
   const del = $("#btn-del-acct");
   del.hidden = !a;
   del.classList.remove("armed");
-  del.textContent = "Emsa7";
+  del.textContent = tr("c.delete");
   render();
   openSheet("#sheet-account");
   if (!a) setTimeout(() => $("#acct-name").focus(), 380);
@@ -47,7 +48,7 @@ function render() {
   const pv = $("#acct-preview");
   pv.style.setProperty("--c", colorFor());
   pv.querySelector(".cp-emoji").innerHTML = icon(pickedIcon || "wallet");
-  pv.querySelector(".cp-name").textContent = $("#acct-name").value.trim() || "7esab gedid";
+  pv.querySelector(".cp-name").textContent = $("#acct-name").value.trim() || tr("acct.preview");
   const sw = $("#acct-default");
   sw.setAttribute("aria-checked", String(makeDefault));
   sw.classList.toggle("on", makeDefault);
@@ -60,12 +61,12 @@ function save() {
   if (!name || !pickedIcon) return;
   const list = accounts();
   if (list.some((a) => a.id !== editingId && a.name.toLowerCase() === name.toLowerCase())) {
-    toast("Fe 7esab bel esm da 5alas");
+    toast(tr("acct.exists"));
     return;
   }
   const rawBal = $("#acct-balance").value.replace(/[,\s]/g, "");
   if (rawBal && !Number.isFinite(Number(rawBal))) {
-    toast("El rased lazem yekoon ra2am");
+    toast(tr("acct.nan"));
     return;
   }
   let acct;
@@ -87,16 +88,16 @@ function save() {
   persist();
   closeSheets();
   renderAll();
-  toast(editingId ? `Et3adel ${name}` : `Etdaf ${name}${makeDefault ? " ka 7esab asasy" : ""}`);
+  toast(editingId ? tr("acct.updated", { n: name }) : tr("acct.added", { n: name, def: makeDefault }));
 }
 
 function remove() {
   const b = $("#btn-del-acct");
   if (!b.classList.contains("armed")) {
     b.classList.add("armed");
-    b.textContent = "Akeed?";
+    b.textContent = tr("c.sure");
     clearTimeout(delArmTimer);
-    delArmTimer = setTimeout(() => { b.classList.remove("armed"); b.textContent = "Emsa7"; }, 2600);
+    delArmTimer = setTimeout(() => { b.classList.remove("armed"); b.textContent = tr("c.delete"); }, 2600);
     return;
   }
   const list = accounts();
@@ -108,8 +109,8 @@ function remove() {
   persist();
   closeSheets();
   renderAll();
-  toast(`Etshal ${acct.name} — el masarif el adeema 7afza esmo`, {
-    action: "RAGGA3",
+  toast(tr("acct.removed", { n: acct.name }), {
+    action: tr("c.undo"),
     onAction() {
       accounts().splice(Math.min(idx, accounts().length), 0, acct);
       if (wasDefault) state.defaultAccount = acct.id;

@@ -17,6 +17,7 @@ import { carryOver } from "./features/budget.js";
 import { openCatSheet, pickIcon } from "./features/categorySheet.js";
 import { exportBackup } from "./features/settings.js";
 import { showTab } from "./ui/tabs.js";
+import { t as tr } from "./i18n.js";
 
 function goToMonth(ym) {
   setViewYM(ym);
@@ -103,7 +104,7 @@ document.addEventListener("click", (e) => {
       .filter((x) => dayIndex(x.ts, pStart) === i)
       .reduce((s, x) => s + x.amt, 0);
     const label = weekdayLabel(date.getTime());
-    toast(`${label} — ${total ? fmt(total) + " " + state.currency : "mafeesh saraf"}`);
+    toast(`${label} — ${total ? fmt(total) + " " + state.currency : tr("bar.nothing")}`);
     return;
   }
 

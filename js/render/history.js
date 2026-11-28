@@ -5,6 +5,7 @@ import { dayKeyOf, timeOf, monthLabel, dayMonth, weekdayLabel } from "../utils/d
 import { esc, fmt } from "../utils/format.js";
 import { categoryTotals } from "../utils/period.js";
 import { icon } from "../icons.js";
+import { t as tr } from "../i18n.js";
 
 export let filterCat = null;
 
@@ -27,7 +28,7 @@ function renderLedgerHead() {
     const rest = cats.slice(4);
     const restAmt = rest.reduce((s, c) => s + c.amt, 0);
     const segs = top.map((c, i) => `<i style="width:${(c.amt / spent) * 100}%; background:${c.color}; animation-delay:${i * 60}ms" title="${esc(c.name)} (${pct(c.amt)}%)"></i>`).join("")
-      + (restAmt > 0 ? `<i style="width:${(restAmt / spent) * 100}%; background:${REST_COLOR}" title="Kol 7aga tanya (${pct(restAmt)}%)"></i>` : "");
+      + (restAmt > 0 ? `<i style="width:${(restAmt / spent) * 100}%; background:${REST_COLOR}" title="${tr("hist.rest")} (${pct(restAmt)}%)"></i>` : "");
     const items = top.map((c) => `
       <button class="alloc-item${filterCat === c.name ? " active" : ""}" data-filter="${esc(c.name)}">
         <span class="ai-l"><span class="dot" style="background:${c.color}"></span><span class="ai-name">${esc(c.name)}</span></span>
@@ -37,14 +38,14 @@ function renderLedgerHead() {
     alloc = `
       <div class="card alloc">
         <div class="alloc-h">
-          <span class="t-label-md">Tawzee3 el Masarif</span>
-          <span class="tag-pill"><span class="dot"></span>${m.tx.length} Masrouf Metsaggel</span>
+          <span class="t-label-md">${tr("hist.alloc")}</span>
+          <span class="tag-pill"><span class="dot"></span>${tr("hist.recorded", { n: m.tx.length })}</span>
         </div>
         <div class="segbar">${segs}</div>
         <div class="alloc-grid">${items}</div>
         ${restAmt > 0 ? `
         <div class="alloc-rest">
-          <span class="ar-l"><span class="dot" style="background:var(--outline-v)"></span><b>Kol 7aga Tanya</b><span class="sub">(${restNames})</span></span>
+          <span class="ar-l"><span class="dot" style="background:var(--outline-v)"></span><b>${tr("hist.rest")}</b><span class="sub">(${restNames})</span></span>
           <span class="ar-r">${esc(fmt(restAmt))} <small>${cur}</small> <span>(${pct(restAmt)}%)</span></span>
         </div>` : ""}
       </div>`;
@@ -54,11 +55,11 @@ function renderLedgerHead() {
     <section class="lh">
       <div class="lh-row">
         <div>
-          <span class="lh-kicker">Arsheef • ${esc(monthLabel(viewYM))}</span>
-          <h1 class="lh-title">Segel el Masarif <span class="ar">سجل المصاريف</span></h1>
+          <span class="lh-kicker">${tr("hist.kicker", { m: esc(monthLabel(viewYM)) })}</span>
+          <h1 class="lh-title">${tr("hist.title")}</h1>
         </div>
         <div class="lh-total">
-          <span class="lbl">Egmaly el Saraf</span>
+          <span class="lbl">${tr("hist.total")}</span>
           <span class="t-display">${esc(fmt(spent))} <small>${cur}</small></span>
         </div>
       </div>
@@ -74,7 +75,7 @@ export function renderFilters() {
   const seen = new Set();
   for (const t of m.tx) seen.add(t.name);
   if (filterCat && !seen.has(filterCat)) filterCat = null;
-  let html = `<button class="fchip${filterCat === null ? " active" : ""}" data-filter="">El Kol (${m.tx.length})</button>`;
+  let html = `<button class="fchip${filterCat === null ? " active" : ""}" data-filter="">${tr("hist.all", { n: m.tx.length })}</button>`;
   for (const name of seen) {
     html += `<button class="fchip${filterCat === name ? " active" : ""}" data-filter="${esc(name)}">${esc(name)}</button>`;
   }
@@ -84,8 +85,8 @@ export function renderFilters() {
 function dayTitle(ts) {
   const k = dayKeyOf(ts);
   const short = dayMonth(ts);
-  if (k === dayKeyOf(Date.now())) return { label: `Enharda — ${short}`, cls: " is-today" };
-  if (k === dayKeyOf(Date.now() - 864e5)) return { label: `Embare7 — ${short}`, cls: " is-yday" };
+  if (k === dayKeyOf(Date.now())) return { label: tr("hist.today", { d: short }), cls: " is-today" };
+  if (k === dayKeyOf(Date.now() - 864e5)) return { label: tr("hist.yday", { d: short }), cls: " is-yday" };
   return { label: weekdayLabel(ts), cls: "" };
 }
 
@@ -101,8 +102,8 @@ export function renderHistory() {
     list.innerHTML = `
       <div class="empty">
         <span class="e-icon">${icon(m.tx.length === 0 ? "sprout" : "search")}</span>
-        <div class="e-title">${m.tx.length === 0 ? "Lessa masraftsh 7aga" : "Mafeesh 7aga hena"}</div>
-        <div class="e-sub">${m.tx.length === 0 ? "Estamte3 tool ma heya mawgouda — dous 3ala fe2a fel Ma7faza 3ashan tsaggel awel masrouf." : "Mafeesh masarif bel filter da."}</div>
+        <div class="e-title">${tr(m.tx.length === 0 ? "hist.emptyNone" : "hist.emptyFilter")}</div>
+        <div class="e-sub">${tr(m.tx.length === 0 ? "hist.emptyNoneSub" : "hist.emptyFilterSub")}</div>
       </div>`;
     return;
   }
@@ -139,6 +140,6 @@ export function renderHistory() {
         <div class="card day-card">${rows}</div>
       </div>`;
   }
-  html += `<div class="ledger-end">${icon("check")}<span>${txs.length} masrouf etsaggel ${filterCat ? `ta7t ${esc(filterCat)}` : "el shahr da"}</span></div>`;
+  html += `<div class="ledger-end">${icon("check")}<span>${tr("hist.end", { n: txs.length, c: filterCat ? esc(filterCat) : "" })}</span></div>`;
   list.innerHTML = html;
 }
