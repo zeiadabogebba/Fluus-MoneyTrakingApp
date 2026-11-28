@@ -1,5 +1,5 @@
 import { $ } from "../dom.js";
-import { state, monthData, ensureMonth, remainingOf } from "../state.js";
+import { state, monthData, ensureMonth, remainingOf, accounts, accountById, defaultAccount } from "../state.js";
 import { viewYM } from "../viewState.js";
 import { currentPeriodYM, ymKey, ymParts, monthShort } from "../utils/dates.js";
 import { round2, esc, fmt, uid } from "../utils/format.js";
@@ -12,6 +12,7 @@ import { renderAll } from "../render/shell.js";
 
 let editingTxId = null;
 let selectedCat = null;
+let selectedAcct = null; // { id, name } — name is a snapshot in case the account is deleted later
 let lastUsedCat = null;
 let lastDeleted = null;
 let deleteArmTimer = null;
@@ -33,6 +34,7 @@ export function openAddSheet(opts = {}) {
     editingTxId = tx.id;
     pads.add = String(tx.amt % 1 === 0 ? tx.amt : tx.amt.toFixed(2));
     selectedCat = { name: tx.name, icon: tx.icon, color: tx.color };
+    selectedAcct = tx.acct ? { id: tx.acct, name: accountById(tx.acct)?.name || tx.acctName || "Deleted account" } : null;
     $("#add-note").value = tx.note || "";
     const d = new Date(tx.ts);
     $("#edit-date").value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -46,6 +48,8 @@ export function openAddSheet(opts = {}) {
     $("#edit-extras").hidden = true;
     $("#add-title").textContent = "Log Expense";
     $("#btn-save-label").textContent = "Confirm Expense";
+    const def = defaultAccount();
+    selectedAcct = def ? { id: def.id, name: def.name } : null;
     if (catName) {
       const c = state.categories.find((c) => c.name === catName);
       selectedCat = c ? { name: c.name, icon: c.icon, color: c.color } : null;
@@ -57,10 +61,41 @@ export function openAddSheet(opts = {}) {
   }
 
   renderAddCats();
+  renderAddAccts();
   renderPad("add");
   resetDeleteBtn();
   openSheet("#sheet-add");
 }
+
+function renderAddAccts() {
+  const list = accounts();
+  const block = $("#acct-block");
+  block.hidden = list.length === 0 && !selectedAcct;
+  if (block.hidden) return;
+  const chip = (a, active, iconId, color) =>
+    `<button class="cchip${active ? " active" : ""}" style="--c:${color}" data-pick-acct="${esc(a.id)}">${icon(iconId)}<span>${esc(a.name)}</span></button>`;
+  let html = "";
+  if (selectedAcct && !list.some((a) => a.id === selectedAcct.id)) html += chip(selectedAcct, true, "wallet", "var(--on-variant)");
+  for (const a of list) html += chip(a, selectedAcct && selectedAcct.id === a.id, a.icon, a.color);
+  $("#add-accts").innerHTML = html;
+  const lbl = $("#add-acct-label");
+  lbl.textContent = selectedAcct ? selectedAcct.name + (state.defaultAccount === selectedAcct.id ? " · default" : "") : "none";
+  lbl.classList.toggle("is-empty", !selectedAcct);
+}
+
+export function pickAccount(id) {
+  if (selectedAcct && selectedAcct.id === id) selectedAcct = null; // tap again to clear
+  else {
+    const a = accountById(id);
+    if (a) selectedAcct = { id: a.id, name: a.name };
+  }
+  renderAddAccts();
+}
+
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-pick-acct]");
+  if (t) pickAccount(t.dataset.pickAcct);
+});
 
 function renderAddCats() {
   const row = $("#add-cats");
@@ -155,6 +190,8 @@ function saveTx() {
     tx.icon = selectedCat.icon;
     tx.color = selectedCat.color;
     tx.note = note;
+    if (selectedAcct) { tx.acct = selectedAcct.id; tx.acctName = selectedAcct.name; }
+    else { delete tx.acct; delete tx.acctName; }
     const dateVal = $("#edit-date").value;
     if (dateVal) {
       const [y, mo, d] = dateVal.split("-").map(Number);
@@ -181,6 +218,7 @@ function saveTx() {
       id: uid(), amt,
       name: selectedCat.name, icon: selectedCat.icon, color: selectedCat.color,
       note, ts,
+      ...(selectedAcct ? { acct: selectedAcct.id, acctName: selectedAcct.name } : {}),
     });
     lastUsedCat = { ...selectedCat };
     if (navigator.vibrate) navigator.vibrate(10);

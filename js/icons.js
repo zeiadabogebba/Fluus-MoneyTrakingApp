@@ -3,6 +3,9 @@ export const PALETTE = ["#cd704f", "#546252", "#1b2421", "#57605d", "#b08a3e", "
 // Category icon ids (stored in user data) — kept stable for backwards compatibility.
 export const ICONS = ["cookie", "sparkles", "utensils", "car", "coffee", "zap", "cart", "cup-soda", "pizza", "cigarette", "fuel", "gamepad", "film", "gift", "pill", "dumbbell", "shirt", "scissors", "smartphone", "laptop", "grad-cap", "home", "cat", "plane", "receipt", "banknote", "gem", "wallet"];
 
+// Spending-account icon ids
+export const ACCT_ICONS = ["banknote", "card", "bank", "zap", "smartphone", "wallet", "savings", "gem"];
+
 // id -> Material Symbols Outlined ligature
 const MS = {
   cookie: "cookie", sparkles: "auto_awesome", utensils: "restaurant", car: "local_taxi", coffee: "local_cafe",
@@ -17,6 +20,8 @@ const MS = {
   "arrow-r": "arrow_forward", check: "verified", user: "person", chart: "bar_chart", pie: "pie_chart", pen: "edit_note",
   backspace: "backspace", download: "file_download", upload: "upload", thumb: "thumb_up", more: "more_horiz",
   ledger: "history_edu", edit: "edit",
+  card: "credit_card", bank: "account_balance", savings: "savings", income: "south_west", star: "star",
+  chevron: "chevron_right",
 };
 
 export const icon = (id, cls = "") => `<span class="ms${cls ? " " + cls : ""}" aria-hidden="true">${MS[id] || id}</span>`;

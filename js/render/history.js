@@ -1,5 +1,5 @@
 import { $ } from "../dom.js";
-import { state, monthData } from "../state.js";
+import { state, monthData, txAccountName } from "../state.js";
 import { viewYM } from "../viewState.js";
 import { dayKeyOf, timeOf, monthLabel } from "../utils/dates.js";
 import { esc, fmt } from "../utils/format.js";
@@ -125,7 +125,7 @@ export function renderHistory() {
           <span class="tx-emoji">${icon(t.icon)}</span>
           <span class="tx-mid">
             <span class="tx-name">${esc(t.note || t.name)}</span>
-            <span class="tx-meta"><span>${timeOf(t.ts)}</span><span class="sep">•</span><span class="tx-tag">${esc(t.name)}</span></span>
+            <span class="tx-meta"><span>${timeOf(t.ts)}</span><span class="sep">•</span><span class="tx-tag">${esc(t.name)}</span>${txAccountName(t) ? `<span class="sep">•</span><span class="tx-acct">${esc(txAccountName(t))}</span>` : ""}</span>
           </span>
         </span>
         <span class="tx-r"><span class="t-num tx-amt">-${esc(fmt(t.amt))}</span><small>${cur}</small></span>

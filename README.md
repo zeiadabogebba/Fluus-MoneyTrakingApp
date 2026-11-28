@@ -25,6 +25,8 @@ calendar.
 ## Key features
 
 - **Starting balance + payday** — define what "this period" means for you, not the calendar
+- **Budget screen** — each period's budget is the sum of its income sources (salary, freelance, family…), plus payday and carry-over
+- **Spending accounts** — Cash, InstaPay, cards… each with a purpose; pick a default, override it per spending, see spend per account
 - **Custom categories** — name, icon, and color, created inline while logging a spend
 - **Three views** — Overview (budget gauge, Quick Vault, latest log), History (allocation + day-grouped ledger), Analytics (pace insight, daily histogram, ranked categories); side by side on desktop
 - **Live insights** — daily histogram with average line and spike callout, ranked category breakdown, run-rate pace, projected end-of-period balance
@@ -73,7 +75,8 @@ js/
 │   └── history.js            ledger header, allocation card, filters, day-grouped list
 └── features/
     ├── addSheet.js           add/edit a spending: keypad, category picker, delete-with-undo
-    ├── balanceSheet.js       set starting balance + payday
+    ├── budget.js             Budget screen: income sources, payday, accounts list, carry-over
+    ├── accountSheet.js       create/edit a spending account (name, purpose, icon, default)
     ├── categorySheet.js      create a category: name, icon, color
     └── settings.js           currency, export/import backup, wipe month
 ```

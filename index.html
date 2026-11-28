@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,300..900;1,300..900&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=account_balance_wallet,add,arrow_forward,auto_awesome,backspace,balance,bar_chart,bolt,checkroom,chevron_left,chevron_right,close,content_cut,cookie,dark_mode,diamond,eco,edit,edit_note,file_download,fitness_center,flight,history_edu,home,laptop,local_cafe,local_drink,local_gas_station,local_pizza,local_taxi,medication,more_horiz,movie,payments,person,pets,pie_chart,receipt_long,redeem,restaurant,routine,school,search,sell,shopping_cart,smartphone,smoking_rooms,sports_esports,thumb_up,trending_down,trending_up,upload,verified,warning,wb_sunny&display=block" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=account_balance,account_balance_wallet,add,arrow_forward,auto_awesome,backspace,balance,bar_chart,bolt,checkroom,chevron_left,chevron_right,close,content_cut,cookie,credit_card,dark_mode,diamond,eco,edit,edit_note,file_download,fitness_center,flight,history_edu,home,laptop,local_cafe,local_drink,local_gas_station,local_pizza,local_taxi,medication,more_horiz,movie,payments,person,pets,pie_chart,receipt_long,redeem,restaurant,routine,savings,school,search,sell,shopping_cart,smartphone,smoking_rooms,south_west,sports_esports,star,thumb_up,trending_down,trending_up,upload,verified,warning,wb_sunny&display=block" rel="stylesheet" />
 
   <link rel="stylesheet" href="css/styles.css" />
 </head>
@@ -80,6 +80,10 @@
       <section class="view" data-view="analytics" id="view-analytics" aria-label="Analytics">
         <div id="insights"></div>
       </section>
+
+      <section class="view" data-view="budget" id="view-budget" aria-label="Budget">
+        <div id="budget"></div>
+      </section>
     </main>
   </div>
 
@@ -89,7 +93,7 @@
       <button class="dock-tab" data-tab="history"><span class="ms" aria-hidden="true">receipt_long</span><span>History</span></button>
       <div class="dock-fab-wrap"><button class="dock-fab" id="fab" aria-label="Log a spending"><span class="ms" aria-hidden="true">add</span></button></div>
       <button class="dock-tab" data-tab="analytics"><span class="ms" aria-hidden="true">bar_chart</span><span>Analytics</span></button>
-      <button class="dock-tab" data-act="edit-balance"><span class="ms" aria-hidden="true">pie_chart</span><span>Budget</span></button>
+      <button class="dock-tab" data-tab="budget"><span class="ms" aria-hidden="true">pie_chart</span><span>Budget</span></button>
     </div>
   </nav>
 
@@ -130,6 +134,11 @@
       <div class="cat-row" id="add-cats"></div>
     </div>
 
+    <div class="cat-block" id="acct-block" hidden>
+      <div class="cb-head"><span class="label">Paid from / الدفع من</span><span class="cb-sel" id="add-acct-label">none</span></div>
+      <div class="cat-row" id="add-accts"></div>
+    </div>
+
     <div class="sheet-pad">
       <label class="note">
         <span class="ms" aria-hidden="true">edit_note</span>
@@ -158,40 +167,72 @@
     </div>
   </section>
 
-  <section class="sheet" id="sheet-balance" role="dialog" aria-modal="true" aria-labelledby="bal-title">
+  <section class="sheet" id="sheet-income" role="dialog" aria-modal="true" aria-labelledby="inc-title">
     <div class="sheet-top">
       <div class="sheet-handle"></div>
       <div class="sheet-head">
-        <div class="sh-title"><span class="dot"></span><h3 id="bal-title">Starting Balance</h3><span class="sh-ar">/ الميزانية</span></div>
+        <div class="sh-title"><span class="dot"></span><h3 id="inc-title">Income Source</h3><span class="sh-ar">/ دخل</span></div>
         <button class="close-btn" data-act="close-sheet" aria-label="Close"><span class="ms" aria-hidden="true">close</span></button>
       </div>
     </div>
-    <p class="sheet-sub" id="balance-sub">The money you're starting this period with. You can change it anytime.</p>
+    <p class="sheet-sub" id="inc-sub">Where part of this period's budget comes from.</p>
+
+    <div class="sheet-pad">
+      <input type="text" class="field" id="inc-source" placeholder="Source — e.g. Salary, Freelance, Family" maxlength="24" autocomplete="off" />
+      <div class="suggest" id="inc-suggest"></div>
+    </div>
 
     <div class="readout">
       <div class="ro-line">
         <span class="ro-cur" data-cur>LE</span>
-        <span class="ro-num" id="bal-val">0</span><span class="caret" aria-hidden="true"></span>
+        <span class="ro-num" id="inc-val">0</span><span class="caret" aria-hidden="true"></span>
       </div>
-      <p class="ro-words">Cap for this period</p>
-    </div>
-
-    <div class="sheet-pad">
-      <div class="pay-day-row">
-        <div class="cb-head"><span class="label">Payday</span><span class="cb-sel">Money arrives on the <strong id="pdr-cur"></strong></span></div>
-        <div class="pdr-days" id="pay-day-sel"></div>
-      </div>
+      <p class="ro-words" id="inc-words">Zero</p>
     </div>
 
     <div class="pad-zone">
-      <div class="keypad" data-pad="bal">
+      <div class="keypad" data-pad="inc">
         <button class="key" data-key="1">1</button><button class="key" data-key="2">2</button><button class="key" data-key="3">3</button>
         <button class="key" data-key="4">4</button><button class="key" data-key="5">5</button><button class="key" data-key="6">6</button>
         <button class="key" data-key="7">7</button><button class="key" data-key="8">8</button><button class="key" data-key="9">9</button>
         <button class="key key-alt" data-key=".">·</button><button class="key" data-key="0">0</button>
         <button class="key key-alt" data-key="back" aria-label="Backspace"><span class="ms" aria-hidden="true">backspace</span></button>
       </div>
-      <button class="save-btn" id="btn-save-bal"><span>Save Balance</span><span class="ms" aria-hidden="true">arrow_forward</span></button>
+      <div class="sheet-actions">
+        <button class="danger-btn" id="btn-del-income" hidden>Delete</button>
+        <button class="save-btn" id="btn-save-income" disabled><span id="inc-save-label">Add Income</span><span class="ms" aria-hidden="true">arrow_forward</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet" id="sheet-account" role="dialog" aria-modal="true" aria-labelledby="acct-title">
+    <div class="sheet-top">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div class="sh-title"><span class="dot"></span><h3 id="acct-title">New Account</h3><span class="sh-ar">/ حساب</span></div>
+        <button class="close-btn" data-act="close-sheet" aria-label="Close"><span class="ms" aria-hidden="true">close</span></button>
+      </div>
+    </div>
+
+    <div class="sheet-pad">
+      <div class="cat-preview" id="acct-preview"><span class="cp-emoji"></span><span class="cp-name">new account</span></div>
+      <label class="label" for="acct-name">Name</label>
+      <input type="text" class="field" id="acct-name" placeholder="e.g. InstaPay, Cash, CIB card, Vodafone Cash" maxlength="20" autocomplete="off" />
+      <label class="label" for="acct-purpose">Purpose</label>
+      <input type="text" class="field" id="acct-purpose" placeholder="e.g. Daily spending, bills, online shopping" maxlength="60" autocomplete="off" />
+      <span class="label">Icon</span>
+      <div class="emoji-grid acct-icons" id="acct-icons"></div>
+      <button class="toggle-row" id="acct-default" role="switch" aria-checked="false">
+        <span><b>Default account</b><small>New spendings are paid from this unless you change it</small></span>
+        <span class="switch" aria-hidden="true"></span>
+      </button>
+    </div>
+
+    <div class="pad-zone">
+      <div class="sheet-actions">
+        <button class="danger-btn" id="btn-del-acct" hidden>Delete</button>
+        <button class="save-btn" id="btn-save-acct" disabled><span id="acct-save-label">Create Account</span><span class="ms" aria-hidden="true">arrow_forward</span></button>
+      </div>
     </div>
   </section>
 

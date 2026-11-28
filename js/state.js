@@ -48,3 +48,25 @@ export const remainingOf = (ym) => {
   const m = monthData(ym);
   return m.start === null ? null : round2(m.start - spentOf(ym));
 };
+
+// ---- Income sources (per period) -------------------------------------------
+// A period's budget (`start`) is the sum of its income sources. Months created
+// before income sources existed only have `start`; they read as one source.
+export const incomeOf = (ym) => {
+  const m = monthData(ym);
+  if (Array.isArray(m.income)) return m.income;
+  return m.start !== null ? [{ id: "legacy", source: "Starting balance", amt: m.start }] : [];
+};
+
+export function setIncome(ym, list) {
+  const m = ensureMonth(ym);
+  m.income = list;
+  m.start = list.length ? round2(list.reduce((s, x) => s + x.amt, 0)) : null;
+}
+
+// ---- Spending accounts (global) --------------------------------------------
+export const accounts = () => (Array.isArray(state.accounts) ? state.accounts : (state.accounts = []));
+export const accountById = (id) => accounts().find((a) => a.id === id) || null;
+export const defaultAccount = () => accountById(state.defaultAccount);
+// Display name for a spending's account; falls back to the snapshot if the account was deleted.
+export const txAccountName = (t) => (t.acct ? (accountById(t.acct)?.name || t.acctName || null) : null);

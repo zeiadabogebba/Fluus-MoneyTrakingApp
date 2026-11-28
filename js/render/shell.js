@@ -8,6 +8,7 @@ import { renderChips } from "./chips.js";
 import { renderLatest } from "./overview.js";
 import { renderInsights } from "./insights.js";
 import { renderFilters, renderHistory } from "./history.js";
+import { renderBudget } from "../features/budget.js";
 
 export function renderMonthNav() {
   const pd = state.payDay || 1;
@@ -53,5 +54,6 @@ export function renderAll() {
   renderInsights();
   renderFilters();
   renderHistory();
+  renderBudget();
   syncCur();
 }

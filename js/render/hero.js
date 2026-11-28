@@ -56,9 +56,9 @@ export function renderHero() {
     hero.innerHTML = `
       <span class="e-icon">${icon(st.isFuture ? "sparkles" : "wallet")}</span>
       <h3>${st.isFuture ? `Planning ahead for ${monthShort(viewYM)}?` : `New period, who dis?`}</h3>
-      <p>Set the amount you're starting this period with — you can edit it anytime.</p>
+      <p>Add where this period's money comes from — salary, freelance, family — and Fluus tracks what's left.</p>
       <div class="setup-btns">
-        <button class="save-btn small" data-act="edit-balance">Set starting balance</button>
+        <button class="save-btn small" data-act="edit-balance">Set up budget</button>
         ${carryBtn}
       </div>`;
     tiles.innerHTML = "";
@@ -101,7 +101,7 @@ export function renderHero() {
     else run = `<div class="pill warn">${icon("trend-up")}<div class="pill-txt"><span class="label">Run Rate Pace</span><b>${esc(fmt(diff))} ${cur} over pace</b></div></div>`;
     pills = `<div class="pills">${allowance}${run}</div>`;
   } else if (!st.hasStart) {
-    pills = `<button class="set-link" data-act="edit-balance">Set a starting balance to track what's left →</button>`;
+    pills = `<button class="set-link" data-act="edit-balance">Add income sources to track what's left →</button>`;
   }
 
   hero.innerHTML = `

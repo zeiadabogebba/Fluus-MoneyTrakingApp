@@ -13,7 +13,7 @@ import { manageCats, removeCategory } from "./render/chips.js";
 import { setFilterCat, renderFilters, renderHistory } from "./render/history.js";
 import { resetRemainingAnimation } from "./render/hero.js";
 import { openAddSheet, pickCategory } from "./features/addSheet.js";
-import { openBalanceSheet } from "./features/balanceSheet.js";
+import { carryOver } from "./features/budget.js";
 import { openCatSheet, pickIcon } from "./features/categorySheet.js";
 import { exportBackup } from "./features/settings.js";
 import { showTab } from "./ui/tabs.js";
@@ -61,13 +61,8 @@ document.addEventListener("click", (e) => {
     switch (t.dataset.act) {
       case "close-sheet": closeSheets(); return;
       case "pad-clear": pads.add = ""; renderPad("add"); return;
-      case "edit-balance": openBalanceSheet(); return;
-      case "carry-over": {
-        ensureMonth(viewYM).start = round2(Number(t.dataset.carry));
-        persist(); renderAll();
-        toast(`Carried over ${fmt(Number(t.dataset.carry))} ${state.currency}`);
-        return;
-      }
+      case "edit-balance": showTab("budget"); return;
+      case "carry-over": carryOver(Number(t.dataset.carry)); return;
       case "new-cat": openCatSheet(true); return;
       case "new-cat-home": openCatSheet(false); return;
       case "export": exportBackup(); return;

@@ -1,6 +1,6 @@
 import { $ } from "../dom.js";
 
-const TABS = ["overview", "history", "analytics"];
+const TABS = ["overview", "history", "analytics", "budget"];
 const desktop = matchMedia("(min-width: 1080px)");
 
 export let activeTab = "overview";
@@ -10,6 +10,7 @@ export let activeTab = "overview";
 export function showTab(name, { scroll = true } = {}) {
   if (!TABS.includes(name)) return;
   activeTab = name;
+  document.body.dataset.tab = name;
   document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.dataset.view === name));
   document.querySelectorAll(".dock-tab[data-tab]").forEach((b) => {
     if (b.dataset.tab === name) b.setAttribute("aria-current", "page");

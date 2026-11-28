@@ -1,6 +1,6 @@
 import { NF, round2 } from "../utils/format.js";
 
-export const pads = { add: "", bal: "" };
+export const pads = { add: "", inc: "" };
 
 const renderers = {};
 
