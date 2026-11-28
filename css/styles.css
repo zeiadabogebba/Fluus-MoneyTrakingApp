@@ -1130,3 +1130,16 @@ html[data-theme="dark"] .toast button { color: var(--secondary); }
 
 /* Dark: the sage "secondary" captions of the editorial layout read as muted grey in the OLED comps */
 html[data-theme="dark"] :is(.ai-amt small, .ai-pct, .lh-total .lbl, .lh-total .t-display small, .lh-title .ar, .tx-r small, .day-total small, .ar-r small, .ar-r span, .ar-l .sub, .tx-tag) { color: var(--on-variant); }
+
+/* Light: category colour on icon tiles (tinted tile + darkened icon for contrast on white) */
+html[data-theme="light"] :is(.chip-emoji, .log-ic, .tx-emoji, .rr-ic) {
+  background: color-mix(in srgb, var(--c) 14%, var(--lowest));
+  color: color-mix(in srgb, var(--c) 78%, #000);
+}
+html[data-theme="light"] .chip:hover .chip-emoji { background: var(--c); color: #fff; }
+html[data-theme="light"] .chip:hover .chip-amt,
+html[data-theme="light"] .chip:hover .chip-plus { color: color-mix(in srgb, var(--c) 78%, #000); }
+html[data-theme="light"] .chip-new .chip-emoji { background: var(--container); color: var(--on-variant); }
+html[data-theme="light"] .cchip:not(.active):not(.cchip-new) .ms { color: color-mix(in srgb, var(--c) 78%, #000); }
+html[data-theme="light"] .cp-emoji { background: var(--c); color: #fff; }
+html[data-theme="light"] .tx .tx-tag { background: color-mix(in srgb, var(--c) 12%, var(--lowest)); color: color-mix(in srgb, var(--c) 72%, #000); }
