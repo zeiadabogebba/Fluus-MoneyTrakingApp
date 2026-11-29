@@ -1,6 +1,6 @@
 /* Fluus service worker — offline-first app shell */
 
-const CACHE = "fluus-v30";
+const CACHE = "fluus-v31";
 
 const SHELL = [
   ".",
@@ -37,9 +37,9 @@ const SHELL = [
   "js/features/categorySheet.js",
   "js/features/settings.js",
   "manifest.webmanifest",
-  "icons/icon-192.png",
-  "icons/icon-512.png",
-  "icons/apple-touch-icon.png",
+  "icons/icon-192.png?v=2",
+  "icons/icon-512.png?v=2",
+  "icons/apple-touch-icon.png?v=2",
 ];
 
 self.addEventListener("install", (e) => {
