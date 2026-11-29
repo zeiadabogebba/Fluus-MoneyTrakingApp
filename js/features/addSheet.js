@@ -1,7 +1,7 @@
 import { $ } from "../dom.js";
 import { state, monthData, ensureMonth, remainingOf, accounts, accountById, defaultAccount } from "../state.js";
 import { viewYM } from "../viewState.js";
-import { currentPeriodYM, ymKey, ymParts, monthShort } from "../utils/dates.js";
+import { currentPeriodYM, periodYMOf, ymParts, monthShort } from "../utils/dates.js";
 import { round2, esc, fmt, uid } from "../utils/format.js";
 import { icon } from "../icons.js";
 import { persist } from "../persist.js";
@@ -177,7 +177,7 @@ function saveTx() {
       const [hh, mm] = timeVal ? timeVal.split(":").map(Number) : [old.getHours(), old.getMinutes()];
       const nd = new Date(y, mo - 1, d, hh, mm);
       tx.ts = nd.getTime();
-      const newYM = ymKey(nd);
+      const newYM = periodYMOf(nd);
       if (newYM !== viewYM) {
         m.tx.splice(idx, 1);
         ensureMonth(newYM).tx.push(tx);

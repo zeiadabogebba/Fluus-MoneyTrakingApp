@@ -6,12 +6,16 @@ export const currentYM = () => ymKey(new Date());
 
 export const ymParts = (ym) => ym.split("-").map(Number);
 
-export const currentPeriodYM = () => {
+// Pay period a moment belongs to. Periods are keyed by the month they start
+// in, so with payDay 15, Nov 9 belongs to "2026-10" (Oct 15 - Nov 14).
+export const periodYMOf = (ts) => {
   const pd = (state && state.payDay) || 1;
-  if (pd === 1) return currentYM();
-  const d = new Date();
+  const d = new Date(ts);
+  if (pd === 1) return ymKey(d);
   return d.getDate() >= pd ? ymKey(d) : shiftYM(ymKey(d), -1);
 };
+
+export const currentPeriodYM = () => periodYMOf(Date.now());
 
 export const periodStartOf = (ym) => {
   const pd = (state && state.payDay) || 1;
