@@ -78,6 +78,8 @@ export const txAccountName = (t) => (t.acct ? (accountById(t.acct)?.name || t.ac
 // spendings paid from it. The typed number is what the account held at the
 // start of the pay period it was typed in, so every entry from that period on
 // counts. `until` stops the count at a moment (the balance as of then).
+// Spendings with no account picked are paid from the default account.
+// Transfers between accounts move money out of one and into the other.
 // Creation time comes from the uid() timestamp.
 export const createdAt = (rec, fallback = 0) => {
   const id = String(rec.id || "");
@@ -85,11 +87,29 @@ export const createdAt = (rec, fallback = 0) => {
   return c > 1.5e12 && c < 4e12 ? c : fallback;
 };
 
+export const transfers = () => (Array.isArray(state.transfers) ? state.transfers : (state.transfers = []));
+
+// When money first comes into an account with no balance typed (income
+// deposited into it, or a transfer to it), it starts tracking from zero at the
+// start of that pay period. Returns that moment, or null if nothing came in.
+function firstDepositTs(a) {
+  let first = Infinity;
+  for (const m of Object.values(state.months)) {
+    if (Array.isArray(m.income)) for (const x of m.income) if (x.acct === a.id) first = Math.min(first, createdAt(x));
+  }
+  for (const x of transfers()) if (x.to === a.id) first = Math.min(first, createdAt(x));
+  return first === Infinity ? null : first;
+}
+
 export function accountBalance(a, until = Infinity) {
-  if (!a || typeof a.opening !== "number") return null;
-  const since = a.openingTs ? periodStartOf(periodYMOf(a.openingTs)) : 0;
+  if (!a) return null;
+  const typed = typeof a.opening === "number";
+  const anchor = typed ? a.openingTs || 0 : firstDepositTs(a);
+  if (anchor === null) return null;
+  const since = anchor ? periodStartOf(periodYMOf(anchor)) : 0;
   const counts = (c) => c >= since && c < until;
-  let bal = a.opening;
+  const isDef = state.defaultAccount === a.id;
+  let bal = typed ? a.opening : 0;
   for (const m of Object.values(state.months)) {
     if (Array.isArray(m.income)) for (const x of m.income) {
       // Carried-over entries only add their top-up (`dep`): the leftover is
@@ -97,8 +117,13 @@ export function accountBalance(a, until = Infinity) {
       if (x.acct === a.id && counts(createdAt(x))) bal += typeof x.dep === "number" ? x.dep : x.amt;
     }
     for (const t of m.tx) {
-      if (t.acct === a.id && counts(createdAt(t, t.ts))) bal -= t.amt;
+      if ((t.acct === a.id || (isDef && !t.acct)) && counts(createdAt(t, t.ts))) bal -= t.amt;
     }
+  }
+  for (const x of transfers()) {
+    if (!counts(createdAt(x))) continue;
+    if (x.from === a.id) bal -= x.amt;
+    if (x.to === a.id) bal += x.amt;
   }
   return round2(bal);
 }

@@ -53,11 +53,11 @@
       <section class="view" data-view="overview" id="view-overview" aria-label="Overview" data-i18n-aria="nav.overview">
         <section class="period-row" aria-label="Period navigation">
           <div class="period-pill">
-            <button class="pp-btn" id="m-prev" aria-label="Previous period" data-i18n-aria="nav.prev"><span class="ms dir-icon" aria-hidden="true">chevron_left</span></button>
-            <span class="pp-label" id="month-name">June 2026</span>
-            <button class="pp-btn" id="m-next" aria-label="Next period" data-i18n-aria="nav.next"><span class="ms dir-icon" aria-hidden="true">chevron_right</span></button>
+            <button class="pp-btn" data-period="-1" aria-label="Previous period" data-i18n-aria="nav.prev"><span class="ms dir-icon" aria-hidden="true">chevron_left</span></button>
+            <span class="pp-label" data-month-name>June 2026</span>
+            <button class="pp-btn" data-period="1" aria-label="Next period" data-i18n-aria="nav.next"><span class="ms dir-icon" aria-hidden="true">chevron_right</span></button>
           </div>
-          <div class="days-pill"><span class="dot"></span><span id="month-sub">el shahr da</span></div>
+          <div class="days-pill"><span class="dot"></span><span data-month-sub>el shahr da</span></div>
         </section>
 
         <section class="card hero" id="hero" aria-live="polite"></section>
@@ -75,16 +75,40 @@
       </section>
 
       <section class="view" data-view="history" id="view-history" aria-label="History" data-i18n-aria="nav.history">
+        <section class="period-row" aria-label="Period navigation">
+          <div class="period-pill">
+            <button class="pp-btn" data-period="-1" aria-label="Previous period" data-i18n-aria="nav.prev"><span class="ms dir-icon" aria-hidden="true">chevron_left</span></button>
+            <span class="pp-label" data-month-name>June 2026</span>
+            <button class="pp-btn" data-period="1" aria-label="Next period" data-i18n-aria="nav.next"><span class="ms dir-icon" aria-hidden="true">chevron_right</span></button>
+          </div>
+          <div class="days-pill"><span class="dot"></span><span data-month-sub>el shahr da</span></div>
+        </section>
         <div id="ledger-head"></div>
         <div class="filters" id="filters"></div>
         <div id="tx-list"></div>
       </section>
 
       <section class="view" data-view="analytics" id="view-analytics" aria-label="Analytics" data-i18n-aria="nav.analytics">
+        <section class="period-row" aria-label="Period navigation">
+          <div class="period-pill">
+            <button class="pp-btn" data-period="-1" aria-label="Previous period" data-i18n-aria="nav.prev"><span class="ms dir-icon" aria-hidden="true">chevron_left</span></button>
+            <span class="pp-label" data-month-name>June 2026</span>
+            <button class="pp-btn" data-period="1" aria-label="Next period" data-i18n-aria="nav.next"><span class="ms dir-icon" aria-hidden="true">chevron_right</span></button>
+          </div>
+          <div class="days-pill"><span class="dot"></span><span data-month-sub>el shahr da</span></div>
+        </section>
         <div id="insights"></div>
       </section>
 
       <section class="view" data-view="budget" id="view-budget" aria-label="Budget" data-i18n-aria="nav.budget">
+        <section class="period-row" aria-label="Period navigation">
+          <div class="period-pill">
+            <button class="pp-btn" data-period="-1" aria-label="Previous period" data-i18n-aria="nav.prev"><span class="ms dir-icon" aria-hidden="true">chevron_left</span></button>
+            <span class="pp-label" data-month-name>June 2026</span>
+            <button class="pp-btn" data-period="1" aria-label="Next period" data-i18n-aria="nav.next"><span class="ms dir-icon" aria-hidden="true">chevron_right</span></button>
+          </div>
+          <div class="days-pill"><span class="dot"></span><span data-month-sub>el shahr da</span></div>
+        </section>
         <div id="budget"></div>
       </section>
     </main>
@@ -244,6 +268,32 @@
       <div class="sheet-actions">
         <button class="danger-btn" id="btn-del-acct" hidden data-i18n="c.delete">Emsa7</button>
         <button class="save-btn" id="btn-save-acct" disabled><span id="acct-save-label" data-i18n="acct.create">E3mel el 7esab</span><span class="ms dir-icon" aria-hidden="true">arrow_forward</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet" id="sheet-move" role="dialog" aria-modal="true" aria-labelledby="mv-title">
+    <div class="sheet-top">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div class="sh-title"><span class="dot"></span><h3 id="mv-title" data-i18n="mv.title">7awel Felous</h3></div>
+        <button class="close-btn" data-act="close-sheet" aria-label="Close" data-i18n-aria="c.close"><span class="ms" aria-hidden="true">close</span></button>
+      </div>
+    </div>
+
+    <div class="sheet-pad">
+      <span class="label" data-i18n="mv.from">Mn</span>
+      <div class="cat-row" id="mv-from"></div>
+      <span class="label" data-i18n="mv.to">Le</span>
+      <div class="cat-row" id="mv-to"></div>
+      <label class="label" for="mv-amt" data-i18n="mv.amt">El Mablagh</label>
+      <div class="money-field"><input type="text" class="field" id="mv-amt" inputmode="decimal" autocomplete="off" /><span class="mf-cur" data-cur>LE</span></div>
+      <p class="field-hint"><span id="mv-has"></span> <span data-i18n="mv.hint">Law el 7esab fedy, ay masrouf mno ba3d keda hayban bel salb.</span></p>
+    </div>
+
+    <div class="pad-zone">
+      <div class="sheet-actions">
+        <button class="save-btn" id="btn-save-move" disabled><span data-i18n="mv.save">7awel</span><span class="ms dir-icon" aria-hidden="true">arrow_forward</span></button>
       </div>
     </div>
   </section>

@@ -26,8 +26,10 @@ function goToMonth(ym) {
   renderAll();
 }
 
-$("#m-prev").addEventListener("click", () => goToMonth(shiftYM(viewYM, -1)));
-$("#m-next").addEventListener("click", () => goToMonth(shiftYM(viewYM, +1)));
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-period]");
+  if (b) goToMonth(shiftYM(viewYM, Number(b.dataset.period)));
+});
 
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-key],[data-qamt],[data-act],[data-chip-cat],[data-pick-cat],[data-tx],[data-filter],[data-leg],[data-bar-day],[data-icon-pick],[data-tab]");

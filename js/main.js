@@ -9,6 +9,7 @@ import "./sync.js";
 import "./features/addSheet.js";
 import "./features/budget.js";
 import "./features/accountSheet.js";
+import "./features/moveSheet.js";
 import "./features/categorySheet.js";
 import "./features/settings.js";
 import "./events.js";

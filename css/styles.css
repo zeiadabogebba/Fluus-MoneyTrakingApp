@@ -246,6 +246,7 @@ html[data-theme="dark"] .sh-l h2 { font-weight: 700; }
   transition: color 0.2s;
 }
 .sh-link:hover { color: var(--on-surface); }
+.sh-links { display: flex; align-items: center; gap: 16px; }
 .sh-link .ms { font-size: 14px; }
 html[data-theme="dark"] .sh-link { color: var(--accent); }
 .sh-link.active { color: var(--error); }
@@ -1085,6 +1086,8 @@ html[data-theme="dark"] .toast button { color: var(--secondary); }
   .views { display: grid; grid-template-columns: 420px minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
   .view, .view:not(.active) { display: flex; animation: none; }
   #view-overview { position: sticky; top: calc(var(--top-h) + 16px); }
+  /* Side by side, the overview's period bar is always in view. */
+  .view:not(#view-overview) > .period-row { display: none; }
   .pills { grid-template-columns: 1fr 1fr; }
   .filters { margin: 0; padding: 4px 0 8px; }
   .dock { left: 50%; right: auto; bottom: 16px; transform: translateX(-50%); width: 460px; border-radius: var(--r-full); padding-bottom: 0; box-shadow: var(--shadow-md), inset 0 0 0 1px var(--card-border); }
@@ -1198,7 +1201,7 @@ html[data-theme="dark"] .tx-acct { color: var(--on-variant); }
 .sheet-actions { display: flex; gap: 8px; align-items: stretch; margin-top: 12px; }
 .sheet-actions .save-btn { margin-top: 0; flex: 1; }
 .sheet-actions .danger-btn { padding: 0 16px; }
-.settings > .label, #sheet-account .sheet-pad > .label { letter-spacing: 0.06em; margin-top: 4px; margin-bottom: -4px; }
+.settings > .label, #sheet-account .sheet-pad > .label, #sheet-move .sheet-pad > .label { letter-spacing: 0.06em; margin-top: 4px; margin-bottom: -4px; }
 .acct-icons { grid-template-columns: repeat(8, 1fr); }
 .toggle-row {
   display: flex;

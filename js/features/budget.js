@@ -89,12 +89,15 @@ export function renderBudget() {
   const accts = accounts();
   const spentBy = {};
   let unassigned = 0, unassignedN = 0;
+  const defId = defaultAccount()?.id || null;
   for (const t of m.tx) {
-    if (t.acct && accts.some((a) => a.id === t.acct)) {
-      spentBy[t.acct] = spentBy[t.acct] || { amt: 0, n: 0 };
-      spentBy[t.acct].amt += t.amt;
-      spentBy[t.acct].n++;
-    } else { unassigned += t.amt; unassignedN++; }
+    // No account picked means it came out of the default account.
+    const id = t.acct || defId;
+    if (id && accts.some((a) => a.id === id)) {
+      spentBy[id] = spentBy[id] || { amt: 0, n: 0 };
+      spentBy[id].amt += t.amt;
+      spentBy[id].n++;
+    } else if (!t.acct) { unassigned += t.amt; unassignedN++; }
   }
   const rem = remainingOf(viewYM);
   const acctRows = accts.map((a) => {
@@ -136,7 +139,10 @@ export function renderBudget() {
     <section class="vault">
       <div class="sec-head">
         <div class="sh-l"><h2>${t("bud.accounts")}</h2></div>
-        <button class="sh-link" data-account="new">${icon("plus")}${t("bud.addShort")}</button>
+        <span class="sh-links">
+          ${accts.length > 1 ? `<button class="sh-link" data-move>${icon("move")}${t("bud.move")}</button>` : ""}
+          <button class="sh-link" data-account="new">${icon("plus")}${t("bud.addShort")}</button>
+        </span>
       </div>
       ${accts.length ? `${totalCard}<div class="acct-list">${acctRows}</div>` : `
         <button class="card acct acct-empty" data-account="new">
@@ -245,7 +251,10 @@ function saveIncome() {
   persist();
   closeSheets();
   renderAll();
-  toast(t("inc.saved", { s: source, edited: !!editingIncomeId, a: `${fmt(monthData(viewYM).start)} ${state.currency}` }));
+  const into = incAcct && accountById(incAcct);
+  const intoBal = into ? accountBalance(into) : null;
+  toast(t("inc.saved", { s: source, edited: !!editingIncomeId, a: `${fmt(monthData(viewYM).start)} ${state.currency}` }) +
+    (intoBal !== null ? t("inc.nowIn", { n: into.name, a: `${fmt(intoBal)} ${state.currency}` }) : ""));
 }
 
 function deleteIncome() {

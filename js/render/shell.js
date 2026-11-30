@@ -11,27 +11,26 @@ import { renderFilters, renderHistory } from "./history.js";
 import { renderBudget } from "../features/budget.js";
 import { t } from "../i18n.js";
 
+// Every view has its own period bar; they all show the same period.
 export function renderMonthNav() {
   const pd = state.payDay || 1;
-  if (pd !== 1) {
-    $("#month-name").textContent = periodRange(viewYM, pd, true);
-  } else {
-    $("#month-name").textContent = monthLabel(viewYM);
-  }
+  const name = pd !== 1 ? periodRange(viewYM, pd, true) : monthLabel(viewYM);
   const cp = currentPeriodYM();
-  const label = $("#month-sub");
-  const pill = label.parentElement;
+  let sub, past = false;
   if (viewYM === cp) {
     const { daysLeft } = periodStats(viewYM);
-    label.textContent = daysLeft === 1 ? t("days.last") : t("days.left", { n: daysLeft });
-    pill.className = "days-pill";
+    sub = daysLeft === 1 ? t("days.last") : t("days.left", { n: daysLeft });
   } else if (viewYM > cp) {
-    label.textContent = t("days.upcoming");
-    pill.className = "days-pill";
+    sub = t("days.upcoming");
   } else {
-    label.textContent = t("days.closed");
-    pill.className = "days-pill is-past";
+    sub = t("days.closed");
+    past = true;
   }
+  document.querySelectorAll("[data-month-name]").forEach((el) => { el.textContent = name; });
+  document.querySelectorAll("[data-month-sub]").forEach((el) => {
+    el.textContent = sub;
+    el.parentElement.className = past ? "days-pill is-past" : "days-pill";
+  });
 }
 
 export function renderGreeting() {

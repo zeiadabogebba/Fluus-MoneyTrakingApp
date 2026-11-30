@@ -21,7 +21,7 @@ const MS = {
   backspace: "backspace", download: "file_download", upload: "upload", thumb: "thumb_up", more: "more_horiz",
   ledger: "history_edu", edit: "edit",
   card: "credit_card", bank: "account_balance", savings: "savings", income: "south_west", star: "star",
-  chevron: "chevron_right",
+  chevron: "chevron_right", move: "swap_horiz",
 };
 
 // Arrows/chevrons that should point the other way in right-to-left layouts
