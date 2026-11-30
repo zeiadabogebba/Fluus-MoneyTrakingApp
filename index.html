@@ -360,6 +360,29 @@
           <button class="ghost-btn" id="btn-sync-now" data-i18n="set.syncNow">Sync dlwa2ty</button>
           <button class="ghost-btn" id="btn-signout" data-i18n="set.signOut">Tasgeel 5orog</button>
         </div>
+        <button class="toggle-row" id="short-on" role="switch" aria-checked="false">
+          <span><b data-i18n="short.title">Shortcut el iPhone</b><small data-i18n="short.sub">Apple Pay w SMS el bank yetdafo lewa7dohom</small></span>
+          <span class="switch" aria-hidden="true"></span>
+        </button>
+        <div id="short-box" hidden>
+          <button class="toggle-row" id="short-cib" role="switch" aria-checked="false">
+            <span><b>CIB</b><small data-i18n="short.cibSub">SMS el kart w InstaPay</small></span>
+            <span class="switch" aria-hidden="true"></span>
+          </button>
+          <button class="toggle-row" id="short-telda" role="switch" aria-checked="false">
+            <span><b>Telda (BDC)</b><small data-i18n="short.teldaSub">Apple Pay w SMS BDC</small></span>
+            <span class="switch" aria-hidden="true"></span>
+          </button>
+          <p class="sync-note" data-i18n="short.hint">El key da beyeshghal el Shortcut 3al iPhone: Apple Pay w SMS el bank beyetdafo hena lewa7dohom.</p>
+          <div class="set-row">
+            <button class="ghost-btn" id="btn-short-key" data-i18n="short.get">Key el Shortcut</button>
+          </div>
+          <div class="set-row" id="short-key-row" hidden>
+            <input type="text" class="field" id="short-key" readonly autocomplete="off" />
+            <button class="ghost-btn" id="btn-short-copy" data-i18n="short.copy">Ensa5</button>
+            <button class="ghost-btn" id="btn-short-renew" data-i18n="short.renew">Key gedid</button>
+          </div>
+        </div>
       </div>
       <p class="sync-note" id="sync-note"></p>
 

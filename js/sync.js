@@ -7,6 +7,9 @@ import { setFilterCat } from "./render/history.js";
 import { resetRemainingAnimation } from "./render/hero.js";
 import { resetManageMode } from "./render/chips.js";
 import { t as tr } from "./i18n.js";
+import { applyInbox } from "./features/inbox.js";
+import { saveLocal } from "./state.js";
+import { persist } from "./persist.js";
 
 const SUPA = window.FLUUS_SUPABASE || {};
 const sb =
@@ -22,7 +25,33 @@ function setSyncMsg(msg) {
   if (el) el.textContent = msg;
 }
 
+// iPhone Shortcut switches. Off unless the user turns it on; the setting
+// syncs with the rest of the data, and Supabase checks it too, so a Shortcut
+// sending messages while it's off is ignored.
+export const phone = () => state.phone || { on: false, cib: false, telda: false };
+
+function renderShortcutUI() {
+  const p = phone();
+  const set = (id, on) => {
+    const el = $(id);
+    el.classList.toggle("on", on);
+    el.setAttribute("aria-checked", String(on));
+  };
+  set("#short-on", p.on);
+  set("#short-cib", p.on && p.cib);
+  set("#short-telda", p.on && p.telda);
+  $("#short-box").hidden = !p.on;
+  if (!p.on) $("#short-key-row").hidden = true;
+}
+
+function setPhone(change) {
+  state.phone = { ...phone(), ...change };
+  persist();
+  renderShortcutUI();
+}
+
 export function renderSyncUI() {
+  renderShortcutUI();
   const note = $("#sync-note");
   if (!sb) {
     $("#sync-out").hidden = true;
@@ -57,8 +86,32 @@ async function cloudPush() {
   return !error;
 }
 
+// Spendings, income and transfers the iPhone Shortcut left in the inbox.
+// Runs after the cloud copy is loaded so they land on the latest data.
+async function pullInbox() {
+  if (!sb || !cloudUser || !phone().on) return;
+  const { data, error } = await sb.from("inbox").select("*").eq("status", "ready").order("created_at");
+  if (error || !data || !data.length) return;
+  const added = applyInbox(data);
+  saveLocal();
+  await cloudPush();
+  await sb.from("inbox").update({ status: "applied", applied_at: new Date().toISOString() }).in("id", data.map((r) => r.id));
+  // Old rows are only kept to spot repeats and transfer twins.
+  const old = new Date(Date.now() - 14 * 86400000).toISOString();
+  await sb.from("inbox").delete().neq("status", "ready").lt("created_at", old);
+  if (added) {
+    renderAll();
+    toast(tr("inbox.added", { n: added }));
+  }
+}
+
 async function cloudPull() {
   if (!sb || !cloudUser) return;
+  await cloudPullState();
+  await pullInbox();
+}
+
+async function cloudPullState() {
   setSyncMsg(tr("sync.syncing"));
   const { data, error } = await sb.from("app_state").select("data").eq("user_id", cloudUser.id).maybeSingle();
   if (error) {
@@ -75,8 +128,20 @@ async function cloudPull() {
     renderAll();
     setSyncMsg(tr("sync.loaded"));
   } else {
-    cloudPush();
+    await cloudPush();
   }
+}
+
+// ---- Phone shortcut key -----------------------------------------------------
+async function showShortcutKey(renew = false) {
+  if (!sb || !cloudUser) return;
+  const { data, error } = await sb.rpc("fluus_key", { renew });
+  if (error) {
+    toast(tr("short.err"));
+    return;
+  }
+  $("#short-key").value = data;
+  $("#short-key-row").hidden = false;
 }
 
 if (sb) {
@@ -143,6 +208,28 @@ if (sb) {
   });
 
   $("#btn-sync-now").addEventListener("click", () => cloudPull());
+  $("#short-on").addEventListener("click", () => {
+    // Turning it on for the first time switches both banks on with it.
+    const p = phone();
+    setPhone(p.on ? { on: false } : { on: true, ...(p.cib || p.telda ? {} : { cib: true, telda: true }) });
+  });
+  $("#short-cib").addEventListener("click", () => setPhone({ cib: !phone().cib }));
+  $("#short-telda").addEventListener("click", () => setPhone({ telda: !phone().telda }));
+  $("#btn-short-key").addEventListener("click", () => showShortcutKey(false));
+  $("#btn-short-renew").addEventListener("click", () => showShortcutKey(true));
+  $("#btn-short-copy").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText($("#short-key").value);
+      toast(tr("short.copied"));
+    } catch {
+      $("#short-key").select();
+    }
+  });
+
+  // Coming back to the app picks up anything the phone added meanwhile.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && cloudUser) cloudPull();
+  });
 
   window.addEventListener("online", schedulePush);
 }

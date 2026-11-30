@@ -1026,6 +1026,10 @@ html[data-theme="dark"] .cp-emoji { background: var(--c); color: var(--surface);
 .settings > .label { letter-spacing: 0.06em; margin-top: 4px; }
 .set-row { display: flex; gap: 8px; }
 .set-row .ghost-btn { flex: 1; }
+#short-key-row { flex-wrap: wrap; }
+#short-box { display: flex; flex-direction: column; gap: 8px; }
+#short-box[hidden] { display: none; }
+#short-key-row .field { flex: 1 1 100%; min-width: 0; font-size: 13px; font-variant-numeric: tabular-nums; }
 .wide-btn { width: 100%; margin-top: 8px; }
 .code-row { margin-top: 8px; }
 .code-row .field { flex: 1; letter-spacing: 0.2em; }
