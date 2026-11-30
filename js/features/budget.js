@@ -1,7 +1,7 @@
 import { $ } from "../dom.js";
-import { state, monthData, incomeOf, setIncome, remainingOf, accounts, accountById, defaultAccount, accountBalance, accountsTotal } from "../state.js";
+import { state, monthData, incomeOf, setIncome, remainingOf, accounts, accountById, defaultAccount, accountBalance, accountsTotal, transfers, createdAt } from "../state.js";
 import { viewYM, setViewYM } from "../viewState.js";
-import { currentPeriodYM, dayOrd, monthLabel, monthShort, shiftYM } from "../utils/dates.js";
+import { currentPeriodYM, dayOrd, monthLabel, monthShort, shiftYM, dayMonth, periodYMOf } from "../utils/dates.js";
 import { round2, esc, fmt, uid } from "../utils/format.js";
 import { icon } from "../icons.js";
 import { persist } from "../persist.js";
@@ -147,6 +147,7 @@ export function renderBudget() {
           <span class="ac-purpose">${t("bud.firstAcctSub")}</span></span></span>
         </button>`}
       ${accts.length && unassignedN ? `<p class="bc-hint">${t("bud.unassigned", { n: unassignedN, a: money(unassigned) })}</p>` : ""}
+      ${transferList(money)}
     </section>`;
 
   box.innerHTML = `
@@ -168,6 +169,56 @@ export function renderBudget() {
     ${acctSection}`;
 
   box.querySelector(".pdr-day.active")?.scrollIntoView({ inline: "center", block: "nearest" });
+}
+
+// Transfers made in the viewed period, newest first, each with a delete.
+function transferList(money) {
+  const list = transfers()
+    .filter((x) => periodYMOf(createdAt(x)) === viewYM)
+    .sort((a, b) => createdAt(b) - createdAt(a));
+  if (!list.length) return "";
+  const name = (id) => esc(accountById(id)?.name || t("add.deletedAcct"));
+  const rows = list.map((x) => `
+    <div class="inc-row tr-row" style="--c:var(--tint)">
+      <span class="ir-l"><span class="ir-ic">${icon("move")}</span>
+        <span class="ir-mid"><span class="ir-name">${name(x.from)} → ${name(x.to)}</span>
+          <span class="ir-sub">${esc(dayMonth(createdAt(x)))}${x.inbox ? ` · ${t("bud.trPhone")}` : ""}</span></span></span>
+      <span class="ir-r"><span class="ir-amt">${money(x.amt)}</span>
+        <button class="tr-del" data-tr-del="${esc(x.id)}">${t("c.delete")}</button></span>
+    </div>`).join("");
+  return `
+    <div class="card bcard tr-card">
+      <div class="bc-h"><span class="t-label-md">${t("bud.transfers")}</span>
+        <span class="tag-pill"><span class="dot"></span>${list.length}</span></div>
+      <div class="inc-list">${rows}</div>
+    </div>`;
+}
+
+let trArmed = null, trArmTimer = null;
+function deleteTransfer(btn) {
+  const id = btn.dataset.trDel;
+  if (trArmed !== id) {
+    // First tap arms it; a second tap within a few seconds deletes.
+    document.querySelectorAll(".tr-del.armed").forEach((b) => { b.classList.remove("armed"); b.textContent = t("c.delete"); });
+    trArmed = id;
+    btn.classList.add("armed");
+    btn.textContent = t("c.sure");
+    clearTimeout(trArmTimer);
+    trArmTimer = setTimeout(() => { trArmed = null; btn.classList.remove("armed"); btn.textContent = t("c.delete"); }, 2600);
+    return;
+  }
+  trArmed = null;
+  clearTimeout(trArmTimer);
+  const list = transfers();
+  const idx = list.findIndex((x) => x.id === id);
+  if (idx === -1) return;
+  const [gone] = list.splice(idx, 1);
+  persist();
+  renderAll();
+  toast(t("bud.trRemoved"), {
+    action: t("c.undo"),
+    onAction() { transfers().splice(Math.min(idx, transfers().length), 0, gone); persist(); renderAll(); },
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -312,8 +363,9 @@ export { carryOver };
 // Wiring
 // ---------------------------------------------------------------------------
 document.addEventListener("click", (e) => {
-  const el = e.target.closest("[data-income],[data-account],[data-pd],[data-sugg],[data-carry-in],[data-inc-acct],[data-fund-acct]");
+  const el = e.target.closest("[data-income],[data-account],[data-pd],[data-sugg],[data-carry-in],[data-inc-acct],[data-fund-acct],[data-tr-del]");
   if (!el) return;
+  if (el.dataset.trDel) return deleteTransfer(el);
   if (el.dataset.fundAcct) {
     const a = accountById(el.dataset.fundAcct);
     if (!a) return;

@@ -100,10 +100,14 @@ export function accountBalance(a, until = Infinity) {
   let bal = typed ? a.opening : 0;
   for (const ym of Object.keys(state.months)) {
     // Income with no account picked lands in the default account. A carried-
-    // over entry is last month's leftover, already in the account, so it only
-    // adds its top-up (`dep`).
+    // over entry is last month's leftover. If the account was already being
+    // counted last month, that money is in it already, so only the top-up
+    // (`dep`) is added. If the balance starts this month or later (typed as
+    // this month's opening), last month isn't counted, so the full amount is.
+    const lastMonthCounted = since < periodStartOf(ym);
     for (const x of incomeOf(ym)) {
-      if ((x.acct === a.id || (isDef && !x.acct)) && counts(createdAt(x))) bal += x.carry ? x.dep || 0 : x.amt;
+      if (!((x.acct === a.id || (isDef && !x.acct)) && counts(createdAt(x)))) continue;
+      bal += !x.carry ? x.amt : lastMonthCounted ? x.dep || 0 : x.amt;
     }
     for (const t of state.months[ym].tx) {
       if ((t.acct === a.id || (isDef && !t.acct)) && counts(createdAt(t, t.ts))) bal -= t.amt;
