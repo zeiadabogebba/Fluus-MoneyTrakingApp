@@ -104,11 +104,8 @@ export function renderBudget() {
     const s = spentBy[a.id] || { amt: 0, n: 0 };
     const isDef = state.defaultAccount === a.id;
     const bal = accountBalance(a);
-    const fund = isDef && m.start !== null
-      ? `<span class="ac-fund">${icon("wallet")}<span>${t("bud.funds", { m: esc(monthShort(viewYM)), a: money(m.start) })}</span><span class="${rem < 0 ? "c-error" : "c-secondary"}">${t("bud.left", { a: money(rem) })}</span></span>`
-      : "";
     return `
-      <button class="card acct${fund ? " acct-fund" : ""}" data-account="${esc(a.id)}" style="--c:${a.color}">
+      <button class="card acct" data-account="${esc(a.id)}" style="--c:${a.color}">
         <span class="ac-row">
           <span class="ac-l"><span class="ac-ic">${icon(a.icon)}</span>
             <span class="ac-mid">
@@ -120,7 +117,6 @@ export function renderBudget() {
             : `<span class="ac-amt${bal < 0 ? " c-error" : ""}">${esc(fmt(bal))} <small>${cur}</small></span>`}
             <span class="ac-n">${s.amt ? t("bud.spent", { a: esc(fmt(s.amt)) }) : t("bud.nothing")}</span></span>
         </span>
-        ${fund}
       </button>`;
   }).join("");
 
@@ -194,9 +190,8 @@ function renderIncomeAccts() {
   if (block.hidden) return;
   const chip = (id, name, iconId, color, active) =>
     `<button class="cchip${active ? " active" : ""}" style="--c:${color}" data-inc-acct="${esc(id)}">${icon(iconId)}<span>${esc(name)}</span></button>`;
-  $("#inc-accts").innerHTML =
-    list.map((a) => chip(a.id, a.name, a.icon, a.color, incAcct === a.id)).join("") +
-    chip("", t("inc.notDeposit"), "x", "var(--on-variant)", incAcct === null);
+  if (!accountById(incAcct)) incAcct = (defaultAccount() || list[0]).id;
+  $("#inc-accts").innerHTML = list.map((a) => chip(a.id, a.name, a.icon, a.color, incAcct === a.id)).join("");
   const a = incAcct && accountById(incAcct);
   $("#inc-acct-label").textContent = a ? t("inc.adds", { a: a.name }) : t("inc.noChange");
 }
@@ -329,7 +324,7 @@ document.addEventListener("click", (e) => {
     toast(clear ? t("bud.fundCleared") : t("bud.fundSet", { a: a.name }));
     return;
   }
-  if (el.dataset.incAcct !== undefined) { incAcct = el.dataset.incAcct || null; renderIncomeAccts(); }
+  if (el.dataset.incAcct) { incAcct = el.dataset.incAcct; renderIncomeAccts(); }
   else if (el.dataset.income) openIncomeSheet(el.dataset.income === "new" ? null : el.dataset.income);
   else if (el.dataset.account) openAccountSheet(el.dataset.account === "new" ? null : el.dataset.account);
   else if (el.dataset.carryIn) carryOver(Number(el.dataset.carryIn));

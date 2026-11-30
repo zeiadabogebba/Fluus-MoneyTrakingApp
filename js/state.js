@@ -89,34 +89,23 @@ export const createdAt = (rec, fallback = 0) => {
 
 export const transfers = () => (Array.isArray(state.transfers) ? state.transfers : (state.transfers = []));
 
-// When money first comes into an account with no balance typed (income
-// deposited into it, or a transfer to it), it starts tracking from zero at the
-// start of that pay period. Returns that moment, or null if nothing came in.
-function firstDepositTs(a) {
-  let first = Infinity;
-  for (const m of Object.values(state.months)) {
-    if (Array.isArray(m.income)) for (const x of m.income) if (x.acct === a.id) first = Math.min(first, createdAt(x));
-  }
-  for (const x of transfers()) if (x.to === a.id) first = Math.min(first, createdAt(x));
-  return first === Infinity ? null : first;
-}
-
+// Every account always has a balance. Without a typed one it starts at zero
+// and is built from everything that ever went in or out of it.
 export function accountBalance(a, until = Infinity) {
   if (!a) return null;
   const typed = typeof a.opening === "number";
-  const anchor = typed ? a.openingTs || 0 : firstDepositTs(a);
-  if (anchor === null) return null;
-  const since = anchor ? periodStartOf(periodYMOf(anchor)) : 0;
+  const since = typed && a.openingTs ? periodStartOf(periodYMOf(a.openingTs)) : 0;
   const counts = (c) => c >= since && c < until;
   const isDef = state.defaultAccount === a.id;
   let bal = typed ? a.opening : 0;
-  for (const m of Object.values(state.months)) {
-    if (Array.isArray(m.income)) for (const x of m.income) {
-      // Carried-over entries only add their top-up (`dep`): the leftover is
-      // usually already sitting in the account from last month.
-      if (x.acct === a.id && counts(createdAt(x))) bal += typeof x.dep === "number" ? x.dep : x.amt;
+  for (const ym of Object.keys(state.months)) {
+    // Income with no account picked lands in the default account. A carried-
+    // over entry is last month's leftover, already in the account, so it only
+    // adds its top-up (`dep`).
+    for (const x of incomeOf(ym)) {
+      if ((x.acct === a.id || (isDef && !x.acct)) && counts(createdAt(x))) bal += x.carry ? x.dep || 0 : x.amt;
     }
-    for (const t of m.tx) {
+    for (const t of state.months[ym].tx) {
       if ((t.acct === a.id || (isDef && !t.acct)) && counts(createdAt(t, t.ts))) bal -= t.amt;
     }
   }
@@ -128,8 +117,8 @@ export function accountBalance(a, until = Infinity) {
   return round2(bal);
 }
 
-// Sum of every account that has a balance set (null if none do).
+// All the money across every account (null when there are no accounts).
 export function accountsTotal() {
-  const vals = accounts().map(accountBalance).filter((v) => v !== null);
+  const vals = accounts().map((a) => accountBalance(a)).filter((v) => v !== null);
   return vals.length ? round2(vals.reduce((s, v) => s + v, 0)) : null;
 }
