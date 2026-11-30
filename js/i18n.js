@@ -126,9 +126,9 @@ const D = {
     // account sheet
     "acct.new": "7esab Gedid", "acct.edit": "3adel el 7esab", "acct.preview": "7esab gedid", "acct.name": "El Esm",
     "acct.namePh": "mesal: InstaPay, Cash, CIB, Vodafone Cash", "acct.purpose": "El Hadaf",
-    "acct.purposePh": "mesal: masarif yomeya, fawateer, shopping online", "acct.balance": "El Rased el 7aly",
+    "acct.purposePh": "mesal: masarif yomeya, fawateer, shopping online", "acct.balance": "Rased awel el shahr",
     "acct.balancePh": "mesal: 20000 — sebo fady law mesh 3ayez tetabe3",
-    "acct.balanceHint": "El felous elly fel 7esab dlwa2ty. El masarif elly betetdefe3 mno w el da5l elly byedkhol feeh beyghayaroh lewa7dohom.",
+    "acct.balanceHint": "El felous elly kanet fel 7esab f awel el shahr (yom el mortab). Kol masarif el shahr elly betetdefe3 mno betetshal mnha, w el da5l elly byedkhol feeh beyetzawed.",
     "acct.icon": "El Icon", "acct.default": "El 7esab el Asasy", "acct.defaultSub": "Ay masrouf gedid beyetdefe3 mno ela law ghayart",
     "acct.create": "E3mel el 7esab", "acct.exists": "Fe 7esab bel esm da 5alas", "acct.nan": "El rased lazem yekoon ra2am",
     "acct.updated": ({ n }) => `Et3adel ${n}`, "acct.added": ({ n, def }) => `Etdaf ${n}${def ? " ka 7esab asasy" : ""}`,
@@ -266,9 +266,9 @@ const D = {
 
     "acct.new": "حساب جديد", "acct.edit": "عدّل الحساب", "acct.preview": "حساب جديد", "acct.name": "الاسم",
     "acct.namePh": "مثلاً: إنستاباي، كاش، CIB، فودافون كاش", "acct.purpose": "الهدف",
-    "acct.purposePh": "مثلاً: مصاريف يومية، فواتير، شوبينج أونلاين", "acct.balance": "الرصيد الحالي",
+    "acct.purposePh": "مثلاً: مصاريف يومية، فواتير، شوبينج أونلاين", "acct.balance": "رصيد أول الشهر",
     "acct.balancePh": "مثلاً: 20000 — سيبه فاضي لو مش عايز تتابعه",
-    "acct.balanceHint": "الفلوس اللي في الحساب دلوقتي. المصاريف اللي بتتدفع منه والدخل اللي بيدخل فيه بيغيّروه لوحدهم.",
+    "acct.balanceHint": "الفلوس اللي كانت في الحساب أول الشهر (يوم المرتب). كل مصاريف الشهر اللي بتتدفع منه بتتشال منها، والدخل اللي بيدخل فيه بيتزوّد.",
     "acct.icon": "الأيقونة", "acct.default": "الحساب الأساسي", "acct.defaultSub": "أي مصروف جديد بيتدفع منه إلا لو غيّرت",
     "acct.create": "اعمل الحساب", "acct.exists": "فيه حساب بالاسم ده خلاص", "acct.nan": "الرصيد لازم يكون رقم",
     "acct.updated": ({ n }) => `اتعدّل ${n}`, "acct.added": ({ n, def }) => `اتضاف ${n}${def ? " كحساب أساسي" : ""}`,

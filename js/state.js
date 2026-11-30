@@ -1,4 +1,5 @@
 import { round2 } from "./utils/format.js";
+import { periodStartOf, periodYMOf } from "./utils/dates.js";
 
 export const LS_KEY = "fluus-v1";
 
@@ -72,28 +73,31 @@ export const defaultAccount = () => accountById(state.defaultAccount);
 export const txAccountName = (t) => (t.acct ? (accountById(t.acct)?.name || t.acctName || null) : null);
 
 // ---- Account balances --------------------------------------------------------
-// An account's balance is what the user typed (`opening`, as of `openingTs`),
-// plus income deposited into it (for carry-overs, only the top-up in `dep`), minus spendings paid from it — counting only
-// entries created after the balance was typed (the typed number already
-// includes anything earlier). Creation time comes from the uid() timestamp.
+// An account's balance is what the user typed (`opening`), plus income
+// deposited into it (for carry-overs, only the top-up in `dep`), minus
+// spendings paid from it. The typed number is what the account held at the
+// start of the pay period it was typed in, so every entry from that period on
+// counts. `until` stops the count at a moment (the balance as of then).
+// Creation time comes from the uid() timestamp.
 export const createdAt = (rec, fallback = 0) => {
   const id = String(rec.id || "");
   const c = parseInt(id.slice(0, -5), 36);
   return c > 1.5e12 && c < 4e12 ? c : fallback;
 };
 
-export function accountBalance(a) {
+export function accountBalance(a, until = Infinity) {
   if (!a || typeof a.opening !== "number") return null;
-  const since = a.openingTs || 0;
+  const since = a.openingTs ? periodStartOf(periodYMOf(a.openingTs)) : 0;
+  const counts = (c) => c >= since && c < until;
   let bal = a.opening;
   for (const m of Object.values(state.months)) {
     if (Array.isArray(m.income)) for (const x of m.income) {
       // Carried-over entries only add their top-up (`dep`): the leftover is
       // usually already sitting in the account from last month.
-      if (x.acct === a.id && createdAt(x) >= since) bal += typeof x.dep === "number" ? x.dep : x.amt;
+      if (x.acct === a.id && counts(createdAt(x))) bal += typeof x.dep === "number" ? x.dep : x.amt;
     }
     for (const t of m.tx) {
-      if (t.acct === a.id && createdAt(t, t.ts) >= since) bal -= t.amt;
+      if (t.acct === a.id && counts(createdAt(t, t.ts))) bal -= t.amt;
     }
   }
   return round2(bal);

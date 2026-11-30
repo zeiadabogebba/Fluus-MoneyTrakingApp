@@ -1,6 +1,7 @@
 import { $ } from "../dom.js";
 import { state, accounts, accountById, accountBalance } from "../state.js";
 import { uid, round2 } from "../utils/format.js";
+import { currentPeriodYM, periodStartOf } from "../utils/dates.js";
 import { ACCT_ICONS, icon } from "../icons.js";
 
 const ACCT_COLORS = ["#2f7d6d", "#cd704f", "#4a6fa5", "#b08a3e", "#8a5a83", "#3d6b4c", "#a3543b", "#6b7f99"];
@@ -15,6 +16,9 @@ let pickedIcon = null;
 let makeDefault = false;
 let delArmTimer = null;
 
+// The field holds what the account had when the current pay period started.
+const startBalance = (a) => accountBalance(a, periodStartOf(currentPeriodYM()));
+
 export function openAccountSheet(id = null) {
   const a = id ? accountById(id) : null;
   editingId = a ? a.id : null;
@@ -23,7 +27,7 @@ export function openAccountSheet(id = null) {
   makeDefault = a ? state.defaultAccount === a.id : accounts().length === 0;
   $("#acct-name").value = a ? a.name : "";
   $("#acct-purpose").value = a ? a.purpose || "" : "";
-  const bal = a ? accountBalance(a) : null;
+  const bal = a ? startBalance(a) : null;
   $("#acct-balance").value = bal === null ? "" : String(bal);
   $("#acct-title").textContent = tr(a ? "acct.edit" : "acct.new");
   $("#acct-save-label").textContent = tr(a ? "c.save" : "acct.create");
@@ -81,7 +85,7 @@ function save() {
   if (!rawBal) { delete acct.opening; delete acct.openingTs; }
   else {
     const typed = round2(Number(rawBal));
-    if (typed !== accountBalance(acct)) { acct.opening = typed; acct.openingTs = Date.now(); }
+    if (typed !== startBalance(acct)) { acct.opening = typed; acct.openingTs = Date.now(); }
   }
   if (makeDefault) state.defaultAccount = acct.id;
   else if (state.defaultAccount === acct.id) state.defaultAccount = null;
