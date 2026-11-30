@@ -61,6 +61,17 @@ export function renderBudget() {
       </div>
     </div>`;
 
+  // Which account funds the budget (the default account)
+  const fundAccts = accounts();
+  const fundCard = fundAccts.length ? `
+    <div class="card bcard">
+      <div class="bc-h">
+        <span class="t-label-md">${t("bud.fundFrom")}</span>
+      </div>
+      <div class="cat-row">${fundAccts.map((a) => `<button class="cchip${state.defaultAccount === a.id ? " active" : ""}" style="--c:${a.color}" data-fund-acct="${esc(a.id)}">${icon(a.icon)}<span>${esc(a.name)}</span></button>`).join("")}</div>
+      <p class="bc-hint">${defaultAccount() ? t("bud.fundHint") : t("bud.fundNone")}</p>
+    </div>` : "";
+
   // Payday
   const pd = state.payDay || 1;
   const days = Array.from({ length: 31 }, (_, i) => `<button class="pdr-day${i + 1 === pd ? " active" : ""}" data-pd="${i + 1}">${i + 1}</button>`).join("");
@@ -150,6 +161,7 @@ export function renderBudget() {
       </div>
     </section>
     ${incomeCard}
+    ${fundCard}
     ${paydayCard}
     ${acctSection}`;
 
@@ -228,6 +240,8 @@ function saveIncome() {
     list.push({ id: uid(), source, amt, ...(incAcct ? { acct: incAcct } : {}) });
   }
   setIncome(viewYM, list);
+  const edited = editingIncomeId && list.find((i) => i.id === editingIncomeId);
+  if (edited && edited.carry) fundCarry(edited);
   persist();
   closeSheets();
   renderAll();
@@ -255,14 +269,38 @@ function deleteIncome() {
   });
 }
 
+// A carried-over entry lands in its account, but the leftover is normally
+// already in there, so it only adds what's missing: just enough for the
+// account to hold the carried amount. Returns the amount added.
+function fundCarry(entry) {
+  const a = accountById(entry.acct);
+  if (!a) { delete entry.dep; return 0; }
+  entry.dep = 0;
+  const bal = accountBalance(a);
+  if (bal === null) {
+    // Untracked account: start tracking it with the carried amount.
+    a.opening = entry.amt;
+    a.openingTs = Date.now();
+    return entry.amt;
+  }
+  entry.dep = Math.max(0, round2(entry.amt - bal));
+  return entry.dep;
+}
+
 function carryOver(amount) {
   const prevYM = shiftYM(viewYM, -1);
+  const def = defaultAccount();
   const list = incomeOf(viewYM).map((x) => ({ ...x, id: x.id === "legacy" ? uid() : x.id }));
-  list.push({ id: uid(), source: t("inc.carrySource", { m: monthShort(prevYM) }), amt: round2(amount), carry: prevYM });
+  const entry = { id: uid(), source: t("inc.carrySource", { m: monthShort(prevYM) }), amt: round2(amount), carry: prevYM, ...(def ? { acct: def.id } : {}) };
+  list.push(entry);
   setIncome(viewYM, list);
+  const added = def ? fundCarry(entry) : 0;
   persist();
   renderAll();
-  toast(t("inc.carried", { a: `${fmt(amount)} ${state.currency}` }));
+  const a = `${fmt(amount)} ${state.currency}`;
+  toast(added > 0
+    ? t("inc.carriedTop", { a, n: def.name, t: `${fmt(added)} ${state.currency}` })
+    : t("inc.carried", { a }));
 }
 export { carryOver };
 
@@ -270,8 +308,18 @@ export { carryOver };
 // Wiring
 // ---------------------------------------------------------------------------
 document.addEventListener("click", (e) => {
-  const el = e.target.closest("[data-income],[data-account],[data-pd],[data-sugg],[data-carry-in],[data-inc-acct]");
+  const el = e.target.closest("[data-income],[data-account],[data-pd],[data-sugg],[data-carry-in],[data-inc-acct],[data-fund-acct]");
   if (!el) return;
+  if (el.dataset.fundAcct) {
+    const a = accountById(el.dataset.fundAcct);
+    if (!a) return;
+    const clear = state.defaultAccount === a.id; // tap the active one again to unlink
+    state.defaultAccount = clear ? null : a.id;
+    persist();
+    renderAll();
+    toast(clear ? t("bud.fundCleared") : t("bud.fundSet", { a: a.name }));
+    return;
+  }
   if (el.dataset.incAcct !== undefined) { incAcct = el.dataset.incAcct || null; renderIncomeAccts(); }
   else if (el.dataset.income) openIncomeSheet(el.dataset.income === "new" ? null : el.dataset.income);
   else if (el.dataset.account) openAccountSheet(el.dataset.account === "new" ? null : el.dataset.account);

@@ -73,7 +73,7 @@ export const txAccountName = (t) => (t.acct ? (accountById(t.acct)?.name || t.ac
 
 // ---- Account balances --------------------------------------------------------
 // An account's balance is what the user typed (`opening`, as of `openingTs`),
-// plus income deposited into it, minus spendings paid from it — counting only
+// plus income deposited into it (for carry-overs, only the top-up in `dep`), minus spendings paid from it — counting only
 // entries created after the balance was typed (the typed number already
 // includes anything earlier). Creation time comes from the uid() timestamp.
 export const createdAt = (rec, fallback = 0) => {
@@ -88,7 +88,9 @@ export function accountBalance(a) {
   let bal = a.opening;
   for (const m of Object.values(state.months)) {
     if (Array.isArray(m.income)) for (const x of m.income) {
-      if (x.acct === a.id && createdAt(x) >= since) bal += x.amt;
+      // Carried-over entries only add their top-up (`dep`): the leftover is
+      // usually already sitting in the account from last month.
+      if (x.acct === a.id && createdAt(x) >= since) bal += typeof x.dep === "number" ? x.dep : x.amt;
     }
     for (const t of m.tx) {
       if (t.acct === a.id && createdAt(t, t.ts) >= since) bal -= t.amt;

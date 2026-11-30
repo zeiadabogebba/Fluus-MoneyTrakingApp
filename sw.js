@@ -1,6 +1,6 @@
 /* Fluus service worker — offline-first app shell */
 
-const CACHE = "fluus-v31";
+const CACHE = "fluus-v32";
 
 const SHELL = [
   ".",
