@@ -1,5 +1,5 @@
 import { $ } from "../dom.js";
-import { state, monthData, incomeOf, setIncome, remainingOf, accounts, accountById, defaultAccount, accountBalance, accountsTotal, transfers, createdAt } from "../state.js";
+import { state, monthData, incomeOf, setIncome, remainingOf, accounts, accountById, defaultAccount, accountBalance, accountsTotal, transfers, createdAt, inBudget, budgetOf, budgetAcctIds, budgetTransfersOf } from "../state.js";
 import { viewYM, setViewYM } from "../viewState.js";
 import { currentPeriodYM, dayOrd, monthLabel, monthShort, shiftYM, dayMonth, periodYMOf } from "../utils/dates.js";
 import { round2, esc, fmt, uid } from "../utils/format.js";
@@ -28,16 +28,17 @@ export function renderBudget() {
   const cur = esc(state.currency);
   const m = monthData(viewYM);
   const income = incomeOf(viewYM);
-  const total = income.reduce((s, x) => s + x.amt, 0);
+  // Only income into the spending (default) account makes up the budget.
+  const total = budgetOf(viewYM) || 0;
   const pct = (a) => (total > 0 ? Math.round((a / total) * 100) : 0);
   const money = (v) => `${esc(fmt(v))} ${cur}`;
 
   // Income sources
-  const segs = income.map((x, i) => `<i style="width:${total ? (x.amt / total) * 100 : 0}%; background:${INCOME_TINTS[i % INCOME_TINTS.length]}"></i>`).join("");
+  const segs = income.map((x, i) => (inBudget(x) ? `<i style="width:${total ? (x.amt / total) * 100 : 0}%; background:${INCOME_TINTS[i % INCOME_TINTS.length]}"></i>` : "")).join("");
   const rows = income.map((x, i) => `
     <button class="inc-row" data-income="${esc(x.id)}" style="--c:${INCOME_TINTS[i % INCOME_TINTS.length]}">
       <span class="ir-l"><span class="ir-ic">${icon("income")}</span>
-        <span class="ir-mid"><span class="ir-name">${esc(x.source)}</span><span class="ir-sub">${t("bud.pct", { p: pct(x.amt) })}${x.acct && accountById(x.acct) ? t("bud.into", { a: esc(accountById(x.acct).name) }) : ""}</span></span></span>
+        <span class="ir-mid"><span class="ir-name">${esc(x.source)}</span><span class="ir-sub">${inBudget(x) ? t("bud.pct", { p: pct(x.amt) }) : t("bud.outside")}${x.acct && accountById(x.acct) ? t("bud.into", { a: esc(accountById(x.acct).name) }) : ""}</span></span></span>
       <span class="ir-r"><span class="ir-amt">${esc(fmt(x.amt))} <small>${cur}</small></span>${icon("chevron")}</span>
     </button>`).join("");
 
@@ -48,6 +49,7 @@ export function renderBudget() {
     ? `<button class="ghost-btn wide" data-carry-in="${prevRem}">${icon("savings")}${t("hero.carry", { a: money(prevRem), m: esc(monthShort(prevYM)) })}</button>`
     : "";
 
+  const trNet = budgetTransfersOf(viewYM);
   const incomeCard = `
     <div class="card bcard">
       <div class="bc-h">
@@ -55,6 +57,7 @@ export function renderBudget() {
         <span class="tag-pill"><span class="dot"></span>${t("bud.nSources", { n: income.length })}</span>
       </div>
       ${income.length ? `<div class="segbar">${segs}</div><div class="inc-list">${rows}</div>` : `<p class="bc-empty">${t("bud.empty", { m: esc(monthShort(viewYM)) })}</p>`}
+      ${trNet ? `<p class="bc-hint">${t("bud.trNet", { a: `${trNet > 0 ? "+" : "−"}${money(Math.abs(trNet))}` })}</p>` : ""}
       <div class="bc-actions">
         <button class="ghost-btn wide" data-income="new">${icon("plus")}${t("bud.addIncome")}</button>
         ${carryBtn}
@@ -63,6 +66,13 @@ export function renderBudget() {
 
   // Which account funds the budget (the default account)
   const fundAccts = accounts();
+  // Other accounts that count in the budget along with the default one.
+  const budIds = budgetAcctIds() || [];
+  const others = defaultAccount() ? fundAccts.filter((a) => a.id !== state.defaultAccount) : [];
+  const alsoCount = others.length ? `
+      <div class="bc-h bc-sub"><span class="t-label-md">${t("bud.alsoCount")}</span></div>
+      <div class="cat-row">${others.map((a) => `<button class="cchip${budIds.includes(a.id) ? " active" : ""}" style="--c:${a.color}" data-bud-acct="${esc(a.id)}">${icon(a.icon)}<span>${esc(a.name)}</span></button>`).join("")}</div>
+      <p class="bc-hint">${t("bud.alsoHint")}</p>` : "";
   const fundCard = fundAccts.length ? `
     <div class="card bcard">
       <div class="bc-h">
@@ -70,6 +80,7 @@ export function renderBudget() {
       </div>
       <div class="cat-row">${fundAccts.map((a) => `<button class="cchip${state.defaultAccount === a.id ? " active" : ""}" style="--c:${a.color}" data-fund-acct="${esc(a.id)}">${icon(a.icon)}<span>${esc(a.name)}</span></button>`).join("")}</div>
       <p class="bc-hint">${defaultAccount() ? t("bud.fundHint") : t("bud.fundNone")}</p>
+      ${alsoCount}
     </div>` : "";
 
   // Payday
@@ -147,6 +158,7 @@ export function renderBudget() {
           <span class="ac-purpose">${t("bud.firstAcctSub")}</span></span></span>
         </button>`}
       ${accts.length && unassignedN ? `<p class="bc-hint">${t("bud.unassigned", { n: unassignedN, a: money(unassigned) })}</p>` : ""}
+      ${incomeCard}
       ${transferList(money)}
     </section>`;
 
@@ -163,7 +175,6 @@ export function renderBudget() {
         </div>
       </div>
     </section>
-    ${incomeCard}
     ${fundCard}
     ${paydayCard}
     ${acctSection}`;
@@ -299,7 +310,7 @@ function saveIncome() {
   renderAll();
   const into = incAcct && accountById(incAcct);
   const intoBal = into ? accountBalance(into) : null;
-  toast(t("inc.saved", { s: source, edited: !!editingIncomeId, a: `${fmt(monthData(viewYM).start)} ${state.currency}` }) +
+  toast(t("inc.saved", { s: source, edited: !!editingIncomeId, a: `${fmt(budgetOf(viewYM) || 0)} ${state.currency}` }) +
     (intoBal !== null ? t("inc.nowIn", { n: into.name, a: `${fmt(intoBal)} ${state.currency}` }) : ""));
 }
 
@@ -363,9 +374,20 @@ export { carryOver };
 // Wiring
 // ---------------------------------------------------------------------------
 document.addEventListener("click", (e) => {
-  const el = e.target.closest("[data-income],[data-account],[data-pd],[data-sugg],[data-carry-in],[data-inc-acct],[data-fund-acct],[data-tr-del]");
+  const el = e.target.closest("[data-income],[data-account],[data-pd],[data-sugg],[data-carry-in],[data-inc-acct],[data-fund-acct],[data-tr-del],[data-bud-acct]");
   if (!el) return;
   if (el.dataset.trDel) return deleteTransfer(el);
+  if (el.dataset.budAcct) {
+    const a = accountById(el.dataset.budAcct);
+    if (!a) return;
+    const list = Array.isArray(state.budgetAccts) ? state.budgetAccts : [];
+    const on = !list.includes(a.id);
+    state.budgetAccts = on ? [...list, a.id] : list.filter((id) => id !== a.id);
+    persist();
+    renderAll();
+    toast(t(on ? "bud.alsoOn" : "bud.alsoOff", { a: a.name }));
+    return;
+  }
   if (el.dataset.fundAcct) {
     const a = accountById(el.dataset.fundAcct);
     if (!a) return;

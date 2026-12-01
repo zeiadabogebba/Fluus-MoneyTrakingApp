@@ -22,7 +22,7 @@ function paceCard(st, cats) {
   const top = cats[0];
   const topShare = Math.round((top.amt / spent) * 100);
   const todaySpent = m.tx.filter((t) => dayKeyOf(t.ts) === dayKeyOf(Date.now())).reduce((s, t) => s + t.amt, 0);
-  const projEnd = st.hasStart ? Math.round(m.start - st.avg * st.totalDays) : null;
+  const projEnd = st.hasStart ? Math.round(st.budget - st.avg * st.totalDays) : null;
   const gapPct = st.hasStart && st.idealSpent > 0 ? Math.round(Math.abs(1 - spent / st.idealSpent) * 100) : 0;
 
   const money = (v) => `${esc(fmt(v))} ${cur}`;
@@ -126,7 +126,7 @@ export function renderInsights() {
       <div class="card empty">
         <span class="e-icon">${icon("chart")}</span>
         <div class="e-title">${t("an.noData")}</div>
-        <div class="e-sub">${m.start !== null ? t("an.fresh", { a: `${esc(fmt(m.start))} ${cur}` }) : t("an.logFew")}</div>
+        <div class="e-sub">${st.hasStart ? t("an.fresh", { a: `${esc(fmt(st.budget))} ${cur}` }) : t("an.logFew")}</div>
       </div>` + footer;
     return;
   }
@@ -137,10 +137,10 @@ export function renderInsights() {
   let fourth;
   if (st.isCurrent && st.hasStart && st.dayOfPeriod >= 3) {
     const proj = Math.round(st.avg * st.totalDays);
-    const under = proj <= m.start;
+    const under = proj <= st.budget;
     fourth = `<div class="card metric"><span class="label">${t("an.projected")}</span>
       <div><div class="m-val"><span class="t-num">${esc(fmt(proj))}</span><small>${cur}</small></div>
-      <p class="m-sub ${under ? "good" : "bad"}">${t(under ? "an.underCap" : "an.overCap", { a: esc(fmt(m.start)) })}</p></div></div>`;
+      <p class="m-sub ${under ? "good" : "bad"}">${t(under ? "an.underCap" : "an.overCap", { a: esc(fmt(st.budget)) })}</p></div></div>`;
   } else if (!st.isCurrent && st.rem !== null) {
     fourth = `<div class="card metric"><span class="label">${t("an.ended")}</span>
       <div><div class="m-val"><span class="t-num">${esc(fmt(st.rem))}</span><small>${cur}</small></div>

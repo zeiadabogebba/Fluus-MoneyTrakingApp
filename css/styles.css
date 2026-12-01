@@ -1154,6 +1154,7 @@ html[data-theme="light"] .tx .tx-tag { background: color-mix(in srgb, var(--c) 1
 }
 .inc-row + .inc-row { border-top: 1px solid var(--container); }
 .tr-card { margin-top: 4px; }
+.bc-sub { margin-top: 14px; }
 .tr-row:hover { background: none; }
 .tr-del {
   margin-inline-start: 8px;

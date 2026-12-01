@@ -106,7 +106,10 @@ const D = {
     // budget screen
     "bud.kicker": ({ m }) => `Mizaneya • ${m}`, "bud.title": "El Mizaneya", "bud.total": "Egmaly el Mizaneya",
     "bud.sources": "Masader el Da5l", "bud.nSources": ({ n }) => (n === 1 ? "1 Masdar" : `${n} Masader`),
-    "bud.pct": ({ p }) => `${p}% mn el mizaneya`, "bud.into": ({ a }) => ` · fe ${a}`,
+    "bud.pct": ({ p }) => `${p}% mn el mizaneya`, "bud.into": ({ a }) => ` · fe ${a}`, "bud.outside": "Bara el mizaneya", "bud.alsoCount": "Te7seb kaman fel mizaneya",
+    "bud.alsoHint": "El da5l w el masarif fel 7esabat di beyet7esbo fel mizaneya. El ta7weel leehom mn 7esab bara el mizaneya beyzawedha, w el ta7weel menhom beyshil menha.",
+    "bud.alsoOn": ({ a }) => `${a} ba2a fel mizaneya`, "bud.alsoOff": ({ a }) => `${a} etshal mn el mizaneya`,
+    "bud.trNet": ({ a }) => `Ta7weelat lel mizaneya: ${a}`,
     "bud.empty": ({ m }) => `Lessa mafeesh da5l l ${m}. Zawed el felous gaya mnein — mortab, freelance, el 3eila… w hayetgamma3o fel mizaneya.`,
     "bud.addIncome": "Zawed masdar da5l", "bud.payday": "Yom el Mortab",
     "bud.paydayNote": ({ n }) => `El felous betenzel yom <strong>${n}</strong>`,
@@ -257,7 +260,10 @@ const D = {
 
     "bud.kicker": ({ m }) => `ميزانية • ${m}`, "bud.title": "الميزانية", "bud.total": "إجمالي الميزانية",
     "bud.sources": "مصادر الدخل", "bud.nSources": ({ n }) => (n === 1 ? "مصدر واحد" : `${n} مصادر`),
-    "bud.pct": ({ p }) => `${p}% من الميزانية`, "bud.into": ({ a }) => ` · في ${a}`,
+    "bud.pct": ({ p }) => `${p}% من الميزانية`, "bud.into": ({ a }) => ` · في ${a}`, "bud.outside": "برا الميزانية", "bud.alsoCount": "تتحسب كمان في الميزانية",
+    "bud.alsoHint": "الدخل والمصاريف في الحسابات دي بتتحسب في الميزانية. التحويل ليهم من حساب برا الميزانية بيزوّدها، والتحويل منهم بيقلّلها.",
+    "bud.alsoOn": ({ a }) => `${a} بقى في الميزانية`, "bud.alsoOff": ({ a }) => `${a} اتشال من الميزانية`,
+    "bud.trNet": ({ a }) => `تحويلات للميزانية: ${a}`,
     "bud.empty": ({ m }) => `لسه مفيش دخل لـ${m}. زوّد الفلوس جاية منين — مرتب، فريلانس، العيلة… وهيتجمعوا في الميزانية.`,
     "bud.addIncome": "زوّد مصدر دخل", "bud.payday": "يوم المرتب",
     "bud.paydayNote": ({ n }) => `الفلوس بتنزل يوم <strong>${n}</strong>`,

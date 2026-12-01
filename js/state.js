@@ -43,11 +43,51 @@ export const ensureMonth = (ym) => {
   return state.months[ym];
 };
 
-export const spentOf = (ym) => monthData(ym).tx.reduce((s, t) => s + t.amt, 0);
+// ---- The budget ---------------------------------------------------------------
+// The budget covers the default (spending) account plus any accounts the user
+// adds to it (`budgetAccts`, e.g. Cash): income deposited into them, or with no
+// account picked, and spendings paid from them. Money moved into them from an
+// outside account (savings, say) adds to the budget; money moved out to one
+// takes from it. Moves between budget accounts change nothing. With no default
+// account set, everything counts and transfers don't matter.
+export const budgetAcctIds = () => {
+  const d = state.defaultAccount;
+  if (!d || !accounts().some((a) => a.id === d)) return null;
+  const extra = (Array.isArray(state.budgetAccts) ? state.budgetAccts : []).filter((id) => id !== d && accounts().some((a) => a.id === id));
+  return [d, ...extra];
+};
+
+export const inBudget = (rec) => {
+  const ids = budgetAcctIds();
+  return !ids || !rec.acct || ids.includes(rec.acct);
+};
+
+// Net money moved into the budget accounts from outside ones during a period.
+export const budgetTransfersOf = (ym) => {
+  const ids = budgetAcctIds();
+  if (!ids) return 0;
+  let net = 0;
+  for (const x of transfers()) {
+    if (periodYMOf(createdAt(x)) !== ym) continue;
+    const fromIn = ids.includes(x.from), toIn = ids.includes(x.to);
+    if (toIn && !fromIn) net += x.amt;
+    else if (fromIn && !toIn) net -= x.amt;
+  }
+  return round2(net);
+};
+
+export const budgetOf = (ym) => {
+  const list = incomeOf(ym).filter(inBudget);
+  const net = budgetTransfersOf(ym);
+  if (!list.length && !net) return null;
+  return round2(list.reduce((s, x) => s + x.amt, 0) + net);
+};
+
+export const spentOf = (ym) => round2(monthData(ym).tx.filter(inBudget).reduce((s, t) => s + t.amt, 0));
 
 export const remainingOf = (ym) => {
-  const m = monthData(ym);
-  return m.start === null ? null : round2(m.start - spentOf(ym));
+  const b = budgetOf(ym);
+  return b === null ? null : round2(b - spentOf(ym));
 };
 
 // ---- Income sources (per period) -------------------------------------------

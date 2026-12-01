@@ -1,4 +1,4 @@
-import { monthData, spentOf, remainingOf } from "../state.js";
+import { monthData, spentOf, remainingOf, budgetOf } from "../state.js";
 import { currentPeriodYM, periodStartOf, daysInYM } from "./dates.js";
 
 const DAY = 86400000;
@@ -30,8 +30,9 @@ export function periodStats(ym) {
     : totalDays;
   const daysLeft = Math.max(1, totalDays - dayOfPeriod + 1);
   const avg = spent / Math.max(1, dayOfPeriod);
-  const hasStart = m.start !== null;
-  const idealSpent = hasStart ? (m.start * dayOfPeriod) / totalDays : null;
+  const budget = budgetOf(ym);
+  const hasStart = budget !== null;
+  const idealSpent = hasStart ? (budget * dayOfPeriod) / totalDays : null;
   const safeToday = hasStart && rem > 0 ? Math.floor(rem / daysLeft) : 0;
 
   let pace = "none";
@@ -42,7 +43,7 @@ export function periodStats(ym) {
   else if (spent < idealSpent * 0.95) pace = "under";
   else pace = "on";
 
-  return { m, isCurrent, isFuture, spent, rem, totalDays, pStart, dayOfPeriod, daysLeft, avg, hasStart, idealSpent, safeToday, pace };
+  return { m, budget, isCurrent, isFuture, spent, rem, totalDays, pStart, dayOfPeriod, daysLeft, avg, hasStart, idealSpent, safeToday, pace };
 }
 
 export function perDayTotals(ym, stats = periodStats(ym)) {

@@ -39,7 +39,7 @@ export function renderHero() {
   const cur = esc(state.currency);
   const money = (v) => `${esc(fmt(v))} ${cur}`;
 
-  if (m.start === null && m.tx.length === 0) {
+  if (!st.hasStart && m.start === null && m.tx.length === 0) {
     const prevYM = shiftYM(viewYM, -1);
     const prevRem = remainingOf(prevYM);
     const carryBtn =
@@ -65,8 +65,8 @@ export function renderHero() {
   const numVal = st.hasStart ? rem : spent;
 
   let track = "";
-  if (st.hasStart && m.start > 0) {
-    const pct = Math.round((spent / m.start) * 100);
+  if (st.hasStart && st.budget > 0) {
+    const pct = Math.round((spent / st.budget) * 100);
     if (rem < 0) {
       track = `
         <div class="track-wrap">
@@ -74,7 +74,7 @@ export function renderHero() {
           <div class="track-legend"><span>${t("track.spent", { p: pct, a: money(spent) })}</span><span class="c-error">${t("track.over", { a: money(-rem) })}</span></div>
         </div>`;
     } else {
-      const w = Math.max(0, Math.min(100, (spent / m.start) * 100));
+      const w = Math.max(0, Math.min(100, (spent / st.budget) * 100));
       track = `
         <div class="track-wrap">
           <div class="track" role="img" aria-label="${t("track.aria", { p: pct })}">${w > 0 ? `<i class="t-spent" style="width:${w}%"></i>` : ""}<i class="t-left"></i></div>
@@ -106,7 +106,7 @@ export function renderHero() {
       </div>
       <button class="cap" data-act="edit-balance" aria-label="${t("hero.capAria")}">
         <span class="label">${t("hero.cap")}</span>
-        <span class="cap-val">${st.hasStart ? `${esc(fmt(m.start))} ${cur}` : t("hero.capSet")}${icon("edit")}</span>
+        <span class="cap-val">${st.hasStart ? `${esc(fmt(st.budget))} ${cur}` : t("hero.capSet")}${icon("edit")}</span>
       </button>
     </div>
     ${track}
@@ -120,7 +120,7 @@ export function renderHero() {
   const pcls = PACE_CLS[st.pace];
   tiles.innerHTML = `
     <div class="card tile"><span class="label">${t("tile.budget")}</span>
-      <span class="tile-v">${st.hasStart ? esc(fmt(m.start)) : "—"} <span class="label">${cur}</span></span></div>
+      <span class="tile-v">${st.hasStart ? esc(fmt(st.budget)) : "—"} <span class="label">${cur}</span></span></div>
     <div class="card tile"><span class="label">${t("tile.spent")}</span>
       <span class="tile-v">${esc(fmt(spent))} <span class="label">${cur}</span></span></div>
     <div class="card tile"><span class="label">${t("tile.status")}</span>
