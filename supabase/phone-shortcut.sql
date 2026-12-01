@@ -128,6 +128,7 @@ declare
   opts jsonb;
   v_cands jsonb := '[]'::jsonb;
   row_id uuid;
+  is_atm boolean := false;
 begin
   select user_id into uid from shortcut_keys where key = p_key;
   if uid is null then
@@ -152,14 +153,22 @@ begin
     v_ref := null;
   else
     bank := case when t ~ '16990' then 'telda' else 'cib' end;
-    v_dir := case when t ~ '(إلى|الى) حساب' or t ~ '(استقبال|إستقبال)' then 'in' else 'out' end;
-    amt := replace(substring(t from 'مبلغ\s+(?:EGP\s*)?([0-9][0-9,]*(?:\.[0-9]+)?)'), ',', '')::numeric;
-    -- Card payments name the merchant after "عند"; incoming transfers name the sender.
+    -- Money in: InstaPay into your account, BDC "استقبال", or a card
+    -- reversal ("تم اضافة المعاملة ... إلى بطاقتك").
+    v_dir := case when t ~ '(إلى|الى) (حساب|بطاقت)' or t ~ '(استقبال|إستقبال)' or t ~ 'تم (ا|إ)ضافة' then 'in' else 'out' end;
+    -- Cash from an ATM: "تم سحب مبلغ".
+    is_atm := t ~ 'تم سحب';
+    amt := replace(substring(t from '(?:مبلغ|بقيمة)\s+(?:EGP\s*)?([0-9][0-9,]*(?:\.[0-9]+)?)'), ',', '')::numeric;
+    -- Card payments name the merchant after "عند"; transfers, InstaPay
+    -- purchases, ATMs and reversals name it after "من".
     who := coalesce(
       substring(t from 'عند (.*?) في '),
-      substring(t from 'من ([A-Za-z][A-Za-z .]*?) (?:برقم|في) ')
+      substring(t from 'من ([A-Za-z][A-Za-z0-9 .&-]*?) (?:برقم|في|بقيمة) ')
     );
     who := coalesce(nullif(btrim(who), ''), 'InstaPay');
+    if is_atm then
+      who := 'ATM ' || who;
+    end if;
     v_ref := coalesce(substring(t from '(?:مرجعي|المعاملة) ([0-9A-Za-z]+)'), md5(t));
   end if;
 
@@ -185,6 +194,14 @@ begin
              where a->>'id' is distinct from v_acct->>'id'
              order by (a->>'id' = (fluus_find_acct(d, case bank when 'cib' then 'telda' else 'cib' end))->>'id') desc nulls last
              limit 1);
+  -- Cash out of an ATM is usually moved into a cash account, if you keep one.
+  if is_atm then
+    v_other := coalesce(
+      (select a from jsonb_array_elements(coalesce(d->'accounts', '[]')) a
+        where a->>'id' is distinct from v_acct->>'id' and a->>'name' ~* '(cash|kash|كاش|نقد|فلوس)'
+        limit 1),
+      v_other);
+  end if;
 
   -- One transfer between your own accounts sends two messages (out of one,
   -- into the other). If you already recorded it as a transfer, skip the twin.
@@ -206,10 +223,11 @@ begin
     -- Spendings this money could be paying back: the last 60 days, at least
     -- as big as what came in, newest first.
     v_cands := coalesce((
-      select jsonb_agg(jsonb_build_object('id', x.id, 'label', x.label) order by x.ts desc)
+      select jsonb_agg(jsonb_build_object('id', x.id, 'label', x.label) order by x.same desc, x.ts desc)
       from (
         select e->>'id' as id,
                (e->>'ts')::bigint as ts,
+               coalesce(e->>'note', '') ilike '%' || who || '%' as same,
                fluus_label('back') || (e->>'name') || ' ' ||
                  rtrim(to_char((e->>'amt')::numeric, 'FM999,999,990.99'), '.') || ' · ' ||
                  to_char(to_timestamp((e->>'ts')::bigint / 1000) at time zone 'Africa/Cairo', 'DD/MM') ||
@@ -218,7 +236,7 @@ begin
              jsonb_array_elements(coalesce(m.value->'tx', '[]'::jsonb)) e
         where (e->>'amt')::numeric >= amt
           and (e->>'ts')::bigint > extract(epoch from now() - interval '60 days') * 1000
-        order by (e->>'ts')::bigint desc
+        order by coalesce(e->>'note', '') ilike '%' || who || '%' desc, (e->>'ts')::bigint desc
         limit 8
       ) x), '[]'::jsonb);
     opts := jsonb_build_array(fluus_label('in'))

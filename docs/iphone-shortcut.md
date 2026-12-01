@@ -8,12 +8,19 @@ When you pay with the Telda card through Apple Pay, or a CIB or BDC (Telda Insta
 | CIB card (tap, swipe, online) | SMS automation ("تم خصم") | CIB |
 | InstaPay from CIB, or into CIB | SMS automation ("لحظي") | CIB |
 | InstaPay through Telda (BDC SMS), out or in | SMS automation ("لحظي") | BDC |
+| InstaPay purchase from CIB ("عملية شراء لحظي") | SMS automation ("لحظي") | CIB |
+| CIB ATM cash withdrawal | SMS automation ("تم سحب") | CIB |
+| CIB card reversal / refund | SMS automation ("ضافة المعاملة") | CIB |
 
 Money coming in gives you three kinds of choice:
 
 - **＋ Da5l**: it's income.
 - **↩ Food 1,200 · 28/11 · …**: it pays back a spending already in your log, like a friend sending their share of a bill you covered. The list shows your spendings from the last 60 days that are at least as big as what came in, newest first. The amount comes off that spending. If the spending was paid from your other account, Fluus also moves the money across, so both account totals stay right. Anything beyond the spending's amount is added as income.
 - **↙ 7awel mn …**: it's a transfer from your other account.
+
+A card reversal ("تم اضافة المعاملة من DiDi …") counts as money coming in. Spendings from the same merchant are listed first, so the one it reverses is usually at the top under ＋ Da5l.
+
+An ATM withdrawal counts as money going out. If you keep an account named Cash (or كاش), the list offers **↗ 7awel le Cash** so the money moves there instead of counting as spent.
 
 When you move money between CIB and BDC you get two messages. Pick "7awel" on the first one and the second is skipped on its own.
 
@@ -68,6 +75,26 @@ Leave the CIB card out of this one. Its SMS already covers it, and including it 
 - **Run Shortcut** `Fluus`, with the *Message* (its content) as input.
 
 **C. CIB card SMS.** Trigger **Message** → Message Contains `تم خصم`. Same action as B.
+
+**D. CIB ATM withdrawal.** Same as B, with Message Contains `تم سحب`.
+
+**E. CIB card reversal.** Same as B, with Message Contains `ضافة المعاملة`. This matches both spellings, اضافة and إضافة.
+
+## Android (MacroDroid)
+
+The same Supabase functions work from Android. In MacroDroid, one macro does it all:
+
+- **Triggers:** SMS Received from any number, one trigger for each of `لحظي`, `تم خصم`, `تم سحب` and `ضافة المعاملة`.
+- **HTTP Request** POST to `…/rpc/fluus_parse`, header `apikey`, `application/json` body `{"p_key":"<key>","p_text":"{sms_message}"}`, block next actions, response saved in a string variable `body`.
+- **JSON Parse** `body` → dictionary `r`.
+- **If** `r[kind]` = `ignore` → **Cancel Macro Actions** → **End If**.
+- **Set Variable** `amt` = `{lv=r[amount]}`, then `amt` with **User Prompt** (description `{lv=r[prompt]}`, display existing value).
+- **Selection Dialog** from `r[options]` (Dictionary/Array values, show values), saved in `cat`.
+- **Set Variable** `note` = `{lv=r[note]}`, then `note` with **User Prompt**.
+- **HTTP Request** POST to `…/rpc/fluus_add` with body `{"p_key":"<key>","p_id":"{lv=r[id]}","p_amount":"{lv=amt}","p_choice":"{lv=cat}","p_note":"{lv=note}"}`, response in `body`.
+- **JSON Parse** `body` → `r`, then **Display Notification** `{lv=r[message]}`.
+
+Set MacroDroid's battery use to Unrestricted, or Samsung stops it in the background.
 
 ## Good to know
 
