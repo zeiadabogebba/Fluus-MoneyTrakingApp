@@ -1,6 +1,6 @@
 /* Fluus service worker — offline-first app shell */
 
-const CACHE = "fluus-v45";
+const CACHE = "fluus-v46";
 
 const SHELL = [
   ".",
@@ -104,9 +104,10 @@ self.addEventListener("fetch", (e) => {
     return;
   }
 
-  // same-origin assets: cache-first
+  // same-origin assets: cache-first, from this version's cache only, so a
+  // leftover older cache can never serve stale files
   e.respondWith(
-    caches.match(req).then(
+    caches.open(CACHE).then((c) => c.match(req)).then(
       (cached) =>
         cached ||
         fetch(req).then((res) => {
