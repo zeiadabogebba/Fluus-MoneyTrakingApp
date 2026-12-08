@@ -158,7 +158,8 @@ begin
     v_dir := case when t ~ '(إلى|الى) (حساب|بطاقت)' or t ~ '(استقبال|إستقبال)' or t ~ 'تم (ا|إ)ضافة' then 'in' else 'out' end;
     -- Cash from an ATM: "تم سحب مبلغ".
     is_atm := t ~ 'تم سحب';
-    amt := replace(substring(t from '(?:مبلغ|بقيمة)\s+(?:EGP\s*)?([0-9][0-9,]*(?:\.[0-9]+)?)'), ',', '')::numeric;
+    -- Apple Pay card payments put it straight after the verb: "تم خصم EGP 302.00".
+    amt := replace(substring(t from '(?:مبلغ|بقيمة|خصم|سحب)\s+(?:EGP\s*)?([0-9][0-9,]*(?:\.[0-9]+)?)'), ',', '')::numeric;
     -- Card payments name the merchant after "عند"; transfers, InstaPay
     -- purchases, ATMs and reversals name it after "من".
     who := coalesce(

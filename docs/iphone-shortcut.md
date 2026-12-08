@@ -99,6 +99,7 @@ Set MacroDroid's battery use to Unrestricted, or Samsung stops it in the backgro
 ## Good to know
 
 - **Fluus doesn't need to be open.** Entries wait in Supabase and get added when you next open the app, or come back to it. A message says how many came in.
+- **Missed a pop-up?** iOS closes a Shortcut's questions when the phone locks, and can drop some when several arrive together. Every message is saved before its pop-up appears, so the ones you didn't answer are waiting as a stack when you open Fluus, oldest first. They stay until you save them or tap **Mesh 3ayez**.
 - **Each bank message is only asked about once**, matched by its reference number. A message with no amount is ignored silently.
 - **"✕ Mesh 3ayez"** drops the entry. Use it for anything you don't want counted.
 - **Wording changes:** if a bank changes its SMS wording and stops being recognised, only the SQL needs updating. The shortcut stays the same.

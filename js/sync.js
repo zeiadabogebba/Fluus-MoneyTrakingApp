@@ -8,6 +8,7 @@ import { resetRemainingAnimation } from "./render/hero.js";
 import { resetManageMode } from "./render/chips.js";
 import { t as tr } from "./i18n.js";
 import { applyInbox } from "./features/inbox.js";
+import { showPending } from "./features/pending.js";
 import { saveLocal } from "./state.js";
 import { persist } from "./persist.js";
 
@@ -98,7 +99,7 @@ async function pullInbox() {
   await sb.from("inbox").update({ status: "applied", applied_at: new Date().toISOString() }).in("id", data.map((r) => r.id));
   // Old rows are only kept to spot repeats and transfer twins.
   const old = new Date(Date.now() - 14 * 86400000).toISOString();
-  await sb.from("inbox").delete().neq("status", "ready").lt("created_at", old);
+  await sb.from("inbox").delete().in("status", ["applied", "skipped"]).lt("created_at", old);
   if (added) {
     renderAll();
     toast(tr("inbox.added", { n: added }));
@@ -109,6 +110,24 @@ async function cloudPull() {
   if (!sb || !cloudUser) return;
   await cloudPullState();
   await pullInbox();
+  await pullPending();
+}
+
+// Rows whose pop-up on the phone was never answered, oldest first.
+async function pullPending() {
+  if (!sb || !cloudUser) return;
+  if (!phone().on) return showPending([], answerPending);
+  const { data, error } = await sb.from("inbox").select("*").eq("status", "pending").order("created_at");
+  if (!error && data) showPending(data, answerPending);
+}
+
+async function answerPending(row, change) {
+  // Only while still pending, in case the phone's own pop-up was answered too.
+  const { data, error } = await sb.from("inbox").update(change).eq("id", row.id).eq("status", "pending").select("id");
+  if (error) return "error";
+  if (!data.length) return "gone";
+  if (change.status === "ready") await pullInbox();
+  return "ok";
 }
 
 async function cloudPullState() {

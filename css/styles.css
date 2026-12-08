@@ -1331,3 +1331,11 @@ html[dir="rtl"] :is(.tx-amt, .log-amt, .day-total, .t-num, .t-display, .pc-num, 
   unicode-bidi: isolate;
 }
 html[dir="rtl"] .tx-r, html[dir="rtl"] .ac-r, html[dir="rtl"] .log-r { direction: ltr; }
+
+/* Unanswered phone transactions: the top card, with the waiting ones behind it */
+.pend-card { position: relative; z-index: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; margin-top: 4px; border-radius: 16px; background: var(--high); }
+.pend-card[data-behind="1"] { margin-bottom: 8px; box-shadow: 0 12px 0 -6px var(--highest); }
+.pend-card[data-behind="2"] { margin-bottom: 14px; box-shadow: 0 12px 0 -6px var(--highest), 0 22px 0 -12px color-mix(in srgb, var(--highest) 60%, transparent); }
+.pc-top { display: flex; flex-direction: column; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.pc-amt { font-size: 20px; font-weight: 600; white-space: nowrap; }
+#sheet-pending .cat-row { margin-inline: calc(-1 * var(--margin)); }
